@@ -46,7 +46,9 @@ async def test_discovered(hass, aioclient_mock, answers) -> None:
         "name": "nanokvm",
         "model": "PCIE",
         "url": URL,
+        "token_url": f"{URL}/#/settings/system-users",
     }
+    assert result["data_schema"]({CONF_API_TOKEN: TOKEN})[CONF_VERIFY_SSL] is False
     # Nothing is asked of the device before the user gives a token.
     assert aioclient_mock.mock_calls == []
 
@@ -99,6 +101,13 @@ async def test_error_then_recovers(hass, aioclient_mock, answers) -> None:
     result = await hass.config_entries.flow.async_configure(result["flow_id"], INPUT)
     await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
+
+
+async def test_model_is_not_trusted(hass) -> None:
+    info = service()
+    info.properties["model"] = "[x](https://example.com)"
+    result = await discover(hass, info)
+    assert result["description_placeholders"]["model"] == "unknown model"
 
 
 async def test_announced_twice(hass) -> None:

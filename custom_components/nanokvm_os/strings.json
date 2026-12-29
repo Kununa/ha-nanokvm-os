@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Connect to NanoKVM OS",
-        "description": "Create an API token on the device under Settings > System > Users and security > Users > API tokens. The role decides what you get: Viewer for sensors only, User to also press the computer's buttons, Administrator for everything.",
+        "description": "Create an API token on the device under **Settings → System → Users and security → Users → API tokens**. It's shown only once.\n\n**Which role to choose**\n\n- **Viewer**: sensors only\n- **User**: also the computer's power state, the power and reset buttons, and *Reset HDMI*\n- **Administrator**: also *Reset USB* and *Restart NanoKVM*",
         "data": {
           "url": "Address",
           "api_token": "API token",
@@ -13,23 +13,24 @@
         "data_description": {
           "url": "For example nanokvm.local. HTTPS is used unless you type http://.",
           "api_token": "Starts with nkt_.",
-          "verify_ssl": "Turn this off if the device uses its own self-signed certificate."
+          "verify_ssl": "Off by default, because most devices use their own self-signed certificate. Turn this on if yours has a trusted one."
         }
       },
       "discovery_confirm": {
         "title": "Connect to {name}",
-        "description": "Found {name} ({model}) at {url}.\n\nCreate an API token on the device under Settings > System > Users and security > Users > API tokens. The role decides what you get: Viewer for sensors only, User to also press the computer's buttons, Administrator for everything.",
+        "description": "Found a NanoKVM ({model}) at {url}.\n\n[Create an API token on the device]({token_url}), under **API tokens**. It's shown only once.\n\n**Which role to choose**\n\n- **Viewer**: sensors only\n- **User**: also the computer's power state, the power and reset buttons, and *Reset HDMI*\n- **Administrator**: also *Reset USB* and *Restart NanoKVM*",
         "data": {
           "api_token": "API token",
           "verify_ssl": "Verify the TLS certificate"
         },
         "data_description": {
           "api_token": "Starts with nkt_.",
-          "verify_ssl": "Turn this off if the device uses its own self-signed certificate."
+          "verify_ssl": "Off by default, because most devices use their own self-signed certificate. Turn this on if yours has a trusted one."
         }
       },
       "reconfigure": {
         "title": "Reconfigure NanoKVM OS",
+        "description": "Need a new token? [Create an API token on the device]({token_url}), under **API tokens**.",
         "data": {
           "url": "Address",
           "api_token": "API token",
@@ -38,12 +39,12 @@
         "data_description": {
           "url": "For example nanokvm.local. HTTPS is used unless you type http://.",
           "api_token": "Starts with nkt_.",
-          "verify_ssl": "Turn this off if the device uses its own self-signed certificate."
+          "verify_ssl": "Off by default, because most devices use their own self-signed certificate. Turn this on if yours has a trusted one."
         }
       },
       "reauth_confirm": {
         "title": "API token rejected",
-        "description": "The device no longer accepts the API token. Create a new one and enter it here.",
+        "description": "The device no longer accepts the API token. [Create an API token on the device]({token_url}), under **API tokens**, then enter it here.",
         "data": {
           "api_token": "API token"
         },

@@ -23,6 +23,7 @@ From NanoKVM OS 6.0.0: `web/public/openapi.json`, `docs/API.md` and the handlers
 - `/api/vm/hdmi/reset` and `/api/hid/reset` aren't in the OpenAPI description, so they can change between releases.
 - `deviceKey` from `/api/vm/info` is the unique ID.
 - mDNS: `_nanokvm._tcp`, with `proto` and `model` but no device key (`docs/DISCOVERY.md`). A discovery flow therefore uses the hostname as its unique ID until a token gives access to the device key. Announcements can be forged: never let one change an entry or send a stored token to its address.
+- API tokens are made at `/#/settings/system-users` in the web interface. The setup texts link to it, with the address of the device.
 - With HTTPS on, plain HTTP answers 307. Redirects aren't followed, so the token isn't resent to another address.
 
 ## Testing

@@ -30,7 +30,7 @@ from .const import DOMAIN, LOGGER
 TOKEN_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 
 
-def _schema(url: str | None = None, verify_ssl: bool = True) -> vol.Schema:
+def _schema(url: str | None = None, verify_ssl: bool = False) -> vol.Schema:
     return vol.Schema(
         {
             vol.Required(CONF_URL, default=url or vol.UNDEFINED): str,
@@ -43,9 +43,14 @@ def _schema(url: str | None = None, verify_ssl: bool = True) -> vol.Schema:
 DISCOVERY_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_API_TOKEN): TOKEN_SELECTOR,
-        vol.Required(CONF_VERIFY_SSL, default=True): bool,
+        vol.Required(CONF_VERIFY_SSL, default=False): bool,
     }
 )
+
+
+def _token_url(url: str) -> str:
+    """Return the page of the device's web interface where tokens are made."""
+    return f"{url}/#/settings/system-users"
 
 
 def _hostname(value: str | None) -> str:
@@ -161,7 +166,9 @@ class NanoKVMConfigFlow(ConfigFlow, domain=DOMAIN):
             for host in (hostname, discovery_info.host)
         ]
         self._name = hostname.removesuffix(".local")
-        self._model = discovery_info.properties.get("model") or "NanoKVM"
+        # Shown as Markdown, and anyone can announce anything.
+        model = discovery_info.properties.get("model") or ""
+        self._model = model if model.isalnum() else "unknown model"
         self.context["title_placeholders"] = {"name": self._name}
         return await self.async_step_discovery_confirm()
 
@@ -188,6 +195,7 @@ class NanoKVMConfigFlow(ConfigFlow, domain=DOMAIN):
                 "name": self._name,
                 "model": self._model,
                 "url": self._urls[0],
+                "token_url": _token_url(self._urls[0]),
             },
             errors=errors,
         )
@@ -209,6 +217,7 @@ class NanoKVMConfigFlow(ConfigFlow, domain=DOMAIN):
             data_schema=self.add_suggested_values_to_schema(
                 _schema(entry.data[CONF_URL], entry.data[CONF_VERIFY_SSL]), user_input
             ),
+            description_placeholders={"token_url": _token_url(entry.data[CONF_URL])},
             errors=errors,
         )
 
@@ -233,5 +242,6 @@ class NanoKVMConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="reauth_confirm",
             data_schema=vol.Schema({vol.Required(CONF_API_TOKEN): TOKEN_SELECTOR}),
+            description_placeholders={"token_url": _token_url(entry.data[CONF_URL])},
             errors=errors,
         )

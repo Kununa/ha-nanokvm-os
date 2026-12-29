@@ -39,11 +39,11 @@ Monitors a NanoKVM that runs [NanoKVM OS](https://github.com/dormancygrace/NanoK
 
 ## Setup
 
-1. On the NanoKVM, go to **Settings → System → Users and security → Users → API tokens → Create a token**. The token is shown only once.
+1. On the NanoKVM, go to **Settings → System → Users and security → Users → API tokens → Create a token** (`https://<your NanoKVM>/#/settings/system-users`). The token is shown only once.
 2. In Home Assistant, go to **Settings → Devices & services**. If your NanoKVM is listed under **Discovered**, choose **Add**. Otherwise choose **Add integration → NanoKVM OS**. Then enter:
    - **Address** (not asked for a discovered device): for example `nanokvm.local`. HTTPS is used unless you type `http://`.
    - **API token**: starts with `nkt_`.
-   - **Verify the TLS certificate**: turn this off if the device uses its own self-signed certificate. The connection is still encrypted, but Home Assistant can't tell whether it's talking to the real device, so only do this on a network you trust.
+   - **Verify the TLS certificate**: off by default, because most devices use their own self-signed certificate. The connection is still encrypted, but Home Assistant can't tell whether it's talking to the real device, so only leave it off on a network you trust. Turn it on if your device has a trusted certificate.
 
 Avoid `http://`: anyone on the way can read the token.
 

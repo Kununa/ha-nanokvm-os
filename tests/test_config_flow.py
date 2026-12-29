@@ -32,6 +32,14 @@ async def _start(hass):
     return result["flow_id"]
 
 
+async def test_certificate_is_not_verified_by_default(hass) -> None:
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+    values = result["data_schema"]({CONF_URL: URL, CONF_API_TOKEN: "nkt_test"})
+    assert values[CONF_VERIFY_SSL] is False
+
+
 async def test_user(hass, aioclient_mock, answers) -> None:
     mock_device(aioclient_mock, answers)
     result = await hass.config_entries.flow.async_configure(
@@ -103,6 +111,9 @@ async def test_reauth_and_reconfigure(
         result = await entry.start_reconfigure_flow(hass)
         new |= {CONF_URL: URL, CONF_VERIFY_SSL: False}
     assert result["type"] is FlowResultType.FORM
+    assert result["description_placeholders"]["token_url"] == (
+        f"{URL}/#/settings/system-users"
+    )
 
     result = await hass.config_entries.flow.async_configure(result["flow_id"], new)
     await hass.async_block_till_done()
