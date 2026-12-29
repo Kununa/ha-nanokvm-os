@@ -182,7 +182,12 @@ async def test_only_administrators_get_settings(
     mock_device(aioclient_mock, answers, role=role)
     await setup(hass, entry)
     entities = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
-    assert not {e.domain for e in entities} & {"number", "select", "switch"}
+    settings = {
+        e.unique_id.split("_", 1)[1]
+        for e in entities
+        if e.domain in ("number", "select", "switch")
+    }
+    assert settings == ({"power_switch"} if role == "user" else set())
     assert state_of(hass, "sensor", "input_resolution") == "1920x1080"
     assert CAPABILITIES not in {call[1].path for call in aioclient_mock.mock_calls}
 

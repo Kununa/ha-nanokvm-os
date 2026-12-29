@@ -9,7 +9,7 @@ from custom_components.nanokvm_os.camera import CAMERAS
 from custom_components.nanokvm_os.number import NUMBERS
 from custom_components.nanokvm_os.select import SELECTS
 from custom_components.nanokvm_os.sensor import SENSORS
-from custom_components.nanokvm_os.switch import SWITCHES
+from custom_components.nanokvm_os.switch import POWER_SWITCH, SWITCHES
 
 ROOT = Path(__file__).parent.parent / "custom_components" / "nanokvm_os"
 
@@ -24,6 +24,6 @@ def test_translations() -> None:
         ("number", NUMBERS),
         ("select", SELECTS),
         ("sensor", SENSORS),
-        ("switch", SWITCHES),
+        ("switch", (*SWITCHES, POWER_SWITCH)),
     ):
         assert set(strings["entity"][platform]) == {d.translation_key for d in descriptions}

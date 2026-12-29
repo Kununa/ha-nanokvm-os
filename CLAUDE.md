@@ -19,7 +19,7 @@ From NanoKVM OS 6.0.0: `web/public/openapi.json`, `docs/API.md` and the handlers
 
 - Answers are `{code, msg, data}`. Most errors come with HTTP 200 and a non-zero `code`. 401 and 403 bodies are plain JSON strings.
 - `GET /api/auth/account` returns the role of the token, not of the account.
-- `/api/vm/gpio` is closed to viewers. GET fails with -1 when "Host LEDs" is off; POST fails with -4 while a browser has input control, and answers only when the button is released.
+- `/api/vm/gpio` is closed to viewers. GET fails with -1 when "Host LEDs" is off; POST fails with -4 while a browser has input control, and answers only when the button is released. The power switch reads the LED right before it presses, because the same press turns the computer on and off.
 - `GET /api/vm/gpio/events` (server-sent events, `docs/LEDS.md`) reports every change of the LEDs. The disk LED flickers, so it isn't polled. 204 when "Host LEDs" is off.
 - `POST /api/hid/paste` answers when everything is typed (up to 25 s, slow 50 s). -4 while a browser has input control.
 - `POST /api/vm/mouse-jiggler/` (with the slash) fails when it's turned off twice.

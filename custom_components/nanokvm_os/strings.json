@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Connect to NanoKVM OS",
-        "description": "Create an API token on the device under **Settings → System → Users and security → Users → API tokens**. It's shown only once.\n\n**Which role to choose**\n\n- **Viewer**: sensors and the camera, which shows the computer's screen\n- **User**: also the computer's power state and disk activity, typing text, the power and reset buttons, and *Reset HDMI*\n- **Administrator**: also the HDMI switch, the mouse jiggler, the video settings, *Reset USB* and *Restart NanoKVM*",
+        "description": "Create an API token on the device under **Settings → System → Users and security → Users → API tokens**. It's shown only once.\n\n**Which role to choose**\n\n- **Viewer**: sensors and the camera, which shows the computer's screen\n- **User**: also the computer's power state and disk activity, typing text, the power switch, the power and reset buttons, and *Reset HDMI*\n- **Administrator**: also the HDMI switch, the mouse jiggler, the video settings, *Reset USB* and *Restart NanoKVM*",
         "data": {
           "url": "Address",
           "api_token": "API token",
@@ -18,7 +18,7 @@
       },
       "discovery_confirm": {
         "title": "Connect to {name}",
-        "description": "Found a NanoKVM ({model}) at {url}.\n\n[Create an API token on the device]({token_url}), under **API tokens**. It's shown only once.\n\n**Which role to choose**\n\n- **Viewer**: sensors and the camera, which shows the computer's screen\n- **User**: also the computer's power state and disk activity, typing text, the power and reset buttons, and *Reset HDMI*\n- **Administrator**: also the HDMI switch, the mouse jiggler, the video settings, *Reset USB* and *Restart NanoKVM*",
+        "description": "Found a NanoKVM ({model}) at {url}.\n\n[Create an API token on the device]({token_url}), under **API tokens**. It's shown only once.\n\n**Which role to choose**\n\n- **Viewer**: sensors and the camera, which shows the computer's screen\n- **User**: also the computer's power state and disk activity, typing text, the power switch, the power and reset buttons, and *Reset HDMI*\n- **Administrator**: also the HDMI switch, the mouse jiggler, the video settings, *Reset USB* and *Restart NanoKVM*",
         "data": {
           "api_token": "API token",
           "verify_ssl": "Verify the TLS certificate"
@@ -215,6 +215,9 @@
       },
       "mouse_jiggler": {
         "name": "Mouse jiggler"
+      },
+      "power_switch": {
+        "name": "Power switch"
       }
     }
   },
@@ -230,6 +233,9 @@
     },
     "viewer_cannot_type": {
       "message": "The API token has the role Viewer, which may not type. Use a token with the role User or Administrator."
+    },
+    "power_unknown": {
+      "message": "It's unknown whether the computer is on, so nothing was pressed. Check that Host LEDs is on in the NanoKVM's settings."
     }
   },
   "selector": {

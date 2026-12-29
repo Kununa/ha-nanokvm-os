@@ -15,12 +15,12 @@ from .const import DOMAIN
 from .coordinator import NanoKVMCoordinator
 
 
-async def async_send(
-    request: Awaitable[None], code: int, translation_key: str
-) -> None:
+async def async_send[T](
+    request: Awaitable[T], code: int, translation_key: str
+) -> T:
     """Send a request. An answer with this code gets a message of its own."""
     try:
-        await request
+        return await request
     except NanoKVMError as err:
         if isinstance(err, NanoKVMApiError) and err.code == code:
             raise HomeAssistantError(

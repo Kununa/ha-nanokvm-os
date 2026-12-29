@@ -62,7 +62,7 @@ You can always add it by its address instead.
 | Role of the token | What you get |
 |---|---|
 | Viewer | Sensors, without the computer's power state, and the camera |
-| **User** | Also the computer's power state and disk activity, typing text, its power and reset buttons, and *Reset HDMI* |
+| **User** | Also the computer's power state and disk activity, typing text, its power switch, its power and reset buttons, and *Reset HDMI* |
 | Administrator | Also the HDMI switch, the mouse jiggler, the video settings, *Reset USB* and *Restart NanoKVM* |
 
 Pick the lowest role that does what you need.
@@ -86,6 +86,7 @@ Pick the lowest role that does what you need.
 | Input resolution | Sensor | Size of the computer's picture. Unknown without an HDMI signal |
 | Stream frame rate, stream bitrate, viewers | Sensors | Measured now. The bitrate covers H.264 and H.265 |
 | Token role | Sensor | Role of the API token: Viewer, User or Administrator. Read when the integration starts |
+| Power switch | Switch | Starts the computer, or asks it to shut down. See [below](#power-switch) |
 | HDMI capture | Switch | Turns HDMI capture on and off |
 | Mouse jiggler | Switch | Moves the mouse a little when nobody uses it, so the computer stays awake. The interval and schedule are set on the NanoKVM |
 
@@ -99,6 +100,15 @@ The *Screen* camera shows the computer's screen, with any role. Everyone who can
 - There's no picture while HDMI capture is off or the computer sends no signal.
 
 You can't control the computer through the camera.
+
+### Power switch
+
+The switch presses the power button briefly, and only if the power LED says that the computer isn't in the wanted state yet.
+
+- **Off** is a normal shutdown, never a forced one. The switch stays on until the computer is really off, and stays on if the computer ignores the button.
+- It needs the power LED, so **Host LEDs** has to be on in the NanoKVM. If the state is unknown, nothing is pressed.
+- What a short press does is set in the computer's operating system. It can also be sleep. If the power LED blinks during sleep, the state isn't reliable then.
+- "Turn off everything" in an automation, a dashboard or a voice command can include this switch. Disable it, or hide it from your voice assistant, if you don't want that.
 
 ### Typing text
 

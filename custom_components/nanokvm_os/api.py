@@ -25,6 +25,7 @@ JIGGLER_PATH = "/api/vm/mouse-jiggler"
 TYPE_SECONDS = 25
 TYPE_SLOWLY_SECONDS = 50
 # The meaning of a code depends on the request.
+CODE_LEDS_OFF = -1
 CODE_INPUT_BUSY = -4
 CODE_POWER_CYCLE = -5
 
@@ -194,6 +195,10 @@ class NanoKVMClient:
             # Only administrators can read it.
             jiggler=await self._optional(JIGGLER_PATH) if role == ROLE_ADMIN else {},
         )
+
+    async def async_get_gpio(self) -> dict[str, Any]:
+        """Return the computer's LEDs. An error when they aren't used."""
+        return await self._request("GET", "/api/vm/gpio")
 
     async def async_press(self, button: str, duration_ms: int = PRESS_MS) -> None:
         """Press the computer's power or reset button."""

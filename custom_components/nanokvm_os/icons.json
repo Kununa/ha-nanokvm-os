@@ -44,6 +44,7 @@
         "default": "mdi:video-input-hdmi",
         "state": { "off": "mdi:video-off" }
       },
+      "power_switch": { "default": "mdi:power" },
       "mouse_jiggler": { "default": "mdi:mouse-move-vertical" }
     }
   },

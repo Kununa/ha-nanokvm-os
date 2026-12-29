@@ -56,6 +56,12 @@ class NanoKVMCoordinator(DataUpdateCoordinator[NanoKVMData]):
         self._update_boot_time(data)
         return data
 
+    async def async_update_power(self) -> bool | None:
+        """Read only whether the computer is on, and tell the entities."""
+        self.data.gpio = await self.client.async_get_gpio()
+        self.async_update_listeners()
+        return self.data.gpio.get("pwr")
+
     def _update_boot_time(self, data: NanoKVMData) -> None:
         """Keep the boot time steady: network delays move it a little every poll."""
         uptime = (data.dashboard.get("system") or {}).get("uptime")
