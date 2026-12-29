@@ -1,6 +1,9 @@
 """Tests for the HDMI switch and the video settings."""
 
 import pytest
+from pytest_homeassistant_custom_component.test_util.aiohttp import (
+    AiohttpClientMockResponse,
+)
 
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
@@ -202,3 +205,34 @@ async def test_fixed_monitor(hass, entry, aioclient_mock, answers) -> None:
     mock_device(aioclient_mock, answers)
     await setup(hass, entry)
     assert not entity_id_for(hass, "select", "monitor_resolution")
+
+
+@pytest.mark.parametrize(
+    ("before", "service", "after", "posts"),
+    [
+        (False, "turn_on", True, [{"enabled": True, "mode": "relative"}]),
+        (True, "turn_off", False, [{"enabled": False, "mode": "relative"}]),
+        # The device refuses a second "off", and a second "on" would reset the mode.
+        (False, "turn_off", False, []),
+        (True, "turn_on", True, []),
+    ],
+)
+async def test_mouse_jiggler(
+    hass, entry, aioclient_mock, answers, before, service, after, posts
+) -> None:
+    path = "/api/vm/mouse-jiggler"
+    answers[path]["enabled"] = before
+    mock_device(aioclient_mock, answers)
+
+    async def change(method, url, data):
+        answers[path]["enabled"] = data["enabled"]
+        return AiohttpClientMockResponse(method, url, json=ok())
+
+    aioclient_mock.post(f"{URL}{path}/", side_effect=change)
+    await setup(hass, entry)
+    assert state_of(hass, "switch", "mouse_jiggler") == ("on" if before else "off")
+    await _call(hass, "switch", service, "mouse_jiggler")
+    assert _posts(aioclient_mock) == [(f"{path}/", body) for body in posts]
+    mock_device(aioclient_mock, answers)
+    await entry.runtime_data.async_refresh()
+    assert state_of(hass, "switch", "mouse_jiggler") == ("on" if after else "off")

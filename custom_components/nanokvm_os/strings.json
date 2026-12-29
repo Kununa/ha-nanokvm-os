@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Connect to NanoKVM OS",
-        "description": "Create an API token on the device under **Settings → System → Users and security → Users → API tokens**. It's shown only once.\n\n**Which role to choose**\n\n- **Viewer**: sensors and the camera, which shows the computer's screen\n- **User**: also the computer's power state, the power and reset buttons, and *Reset HDMI*\n- **Administrator**: also the HDMI switch, the video settings, *Reset USB* and *Restart NanoKVM*",
+        "description": "Create an API token on the device under **Settings → System → Users and security → Users → API tokens**. It's shown only once.\n\n**Which role to choose**\n\n- **Viewer**: sensors and the camera, which shows the computer's screen\n- **User**: also the computer's power state and disk activity, typing text, the power and reset buttons, and *Reset HDMI*\n- **Administrator**: also the HDMI switch, the mouse jiggler, the video settings, *Reset USB* and *Restart NanoKVM*",
         "data": {
           "url": "Address",
           "api_token": "API token",
@@ -18,7 +18,7 @@
       },
       "discovery_confirm": {
         "title": "Connect to {name}",
-        "description": "Found a NanoKVM ({model}) at {url}.\n\n[Create an API token on the device]({token_url}), under **API tokens**. It's shown only once.\n\n**Which role to choose**\n\n- **Viewer**: sensors and the camera, which shows the computer's screen\n- **User**: also the computer's power state, the power and reset buttons, and *Reset HDMI*\n- **Administrator**: also the HDMI switch, the video settings, *Reset USB* and *Restart NanoKVM*",
+        "description": "Found a NanoKVM ({model}) at {url}.\n\n[Create an API token on the device]({token_url}), under **API tokens**. It's shown only once.\n\n**Which role to choose**\n\n- **Viewer**: sensors and the camera, which shows the computer's screen\n- **User**: also the computer's power state and disk activity, typing text, the power and reset buttons, and *Reset HDMI*\n- **Administrator**: also the HDMI switch, the mouse jiggler, the video settings, *Reset USB* and *Restart NanoKVM*",
         "data": {
           "api_token": "API token",
           "verify_ssl": "Verify the TLS certificate"
@@ -85,6 +85,13 @@
       },
       "scroll_lock": {
         "name": "Scroll Lock"
+      },
+      "disk_activity": {
+        "name": "Disk activity",
+        "state": {
+          "on": "Active",
+          "off": "Idle"
+        }
       }
     },
     "button": {
@@ -205,6 +212,9 @@
     "switch": {
       "hdmi_capture": {
         "name": "HDMI capture"
+      },
+      "mouse_jiggler": {
+        "name": "Mouse jiggler"
       }
     }
   },
@@ -217,6 +227,47 @@
     },
     "power_cycle_required": {
       "message": "This NanoKVM has to be unplugged and plugged in again after this change. Make the change on the NanoKVM's own settings page, which guides you through it."
+    },
+    "viewer_cannot_type": {
+      "message": "The API token has the role Viewer, which may not type. Use a token with the role User or Administrator."
+    }
+  },
+  "selector": {
+    "layout": {
+      "options": {
+        "en_us": "English (US)",
+        "en_gb": "English (UK)",
+        "de": "German",
+        "fr": "French",
+        "es": "Spanish",
+        "it": "Italian",
+        "ru": "Russian",
+        "ja": "Japanese"
+      }
+    }
+  },
+  "services": {
+    "type_text": {
+      "name": "Type text",
+      "description": "Types a text on the keyboard of the computer behind the NanoKVM. It goes to whatever has the focus there.",
+      "fields": {
+        "config_entry_id": {
+          "name": "NanoKVM",
+          "description": "The NanoKVM to use. Not needed if you have only one."
+        },
+        "text": {
+          "name": "Text",
+          "description": "What to type, up to 833 characters. A line break presses Enter."
+        },
+        "layout": {
+          "name": "Keyboard layout",
+          "description": "The keyboard layout that is set on the computer."
+        },
+        "slow": {
+          "name": "Slow",
+          "description": "Types more slowly, for computers that miss keys. Up to 384 characters."
+        }
+      }
     }
   }
 }

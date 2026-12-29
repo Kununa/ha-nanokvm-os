@@ -14,7 +14,7 @@
 > written almost entirely by an AI (Claude Code) from the NanoKVM OS API
 > description and source code. Discovery, setup and the sensors were tried on a
 > NanoKVM PCIe. The buttons,
-> the camera, the HDMI switch and the video settings have only run against simulated answers. Use it at your own risk, and expect rough edges.
+> the camera, the switches, disk activity, typing and the video settings have only run against simulated answers. Use it at your own risk, and expect rough edges.
 
 Monitors a NanoKVM that runs [NanoKVM OS](https://github.com/dormancygrace/NanoKVM-OS), the community firmware, shows the screen of the computer behind it, and presses its power and reset buttons.
 
@@ -62,8 +62,8 @@ You can always add it by its address instead.
 | Role of the token | What you get |
 |---|---|
 | Viewer | Sensors, without the computer's power state, and the camera |
-| **User** | Also the computer's power state, its power and reset buttons, and *Reset HDMI* |
-| Administrator | Also the HDMI switch, the video settings, *Reset USB* and *Restart NanoKVM* |
+| **User** | Also the computer's power state and disk activity, typing text, its power and reset buttons, and *Reset HDMI* |
+| Administrator | Also the HDMI switch, the mouse jiggler, the video settings, *Reset USB* and *Restart NanoKVM* |
 
 Pick the lowest role that does what you need.
 
@@ -72,6 +72,7 @@ Pick the lowest role that does what you need.
 | Entity | Type | Notes |
 |---|---|---|
 | Computer power | Binary sensor | From the power LED. Unknown if **Host LEDs** is off on the NanoKVM |
+| Disk activity | Binary sensor | From the disk LED, if it's connected. Goes on at once, and off after 30 seconds without activity. Unknown if **Host LEDs** is off on the NanoKVM |
 | HDMI signal | Binary sensor | Unknown while HDMI capture is off, or may have stopped because nobody is watching |
 | Num Lock, Caps Lock, Scroll Lock | Binary sensors | Unknown until the computer has reported them |
 | Power button | Button | Short press |
@@ -86,6 +87,7 @@ Pick the lowest role that does what you need.
 | Stream frame rate, stream bitrate, viewers | Sensors | Measured now. The bitrate covers H.264 and H.265 |
 | Token role | Sensor | Role of the API token: Viewer, User or Administrator. Read when the integration starts |
 | HDMI capture | Switch | Turns HDMI capture on and off |
+| Mouse jiggler | Switch | Moves the mouse a little when nobody uses it, so the computer stays awake. The interval and schedule are set on the NanoKVM |
 
 ### Camera
 
@@ -97,6 +99,25 @@ The *Screen* camera shows the computer's screen, with any role. Everyone who can
 - There's no picture while HDMI capture is off or the computer sends no signal.
 
 You can't control the computer through the camera.
+
+### Typing text
+
+The action `nanokvm_os.type_text` types a text on the computer's keyboard, for example from an automation. It needs a token with the role User or Administrator.
+
+```yaml
+action: nanokvm_os.type_text
+data:
+  text: |
+    echo hello
+  layout: de
+```
+
+- The text goes to whatever has the focus on the computer. A line break presses Enter.
+- `layout` must match the computer's keyboard layout: `en_us` (default), `en_gb`, `de`, `fr`, `es`, `it`, `ru` or `ja`.
+- `slow: true` helps if the computer misses keys.
+- With several NanoKVMs, choose one with `config_entry_id`.
+- It fails while someone controls the computer in a browser.
+- Every user of your Home Assistant can call it. Automations store their text and show it in their traces, so be careful with passwords.
 
 ### Video settings
 
@@ -119,7 +140,7 @@ The device is polled every 30 seconds. The power and reset buttons are refused w
 
 ## Not included
 
-There's no sound, keyboard or mouse control, firmware update entity, or control of other settings such as portrait modes, the mouse jiggler, SSH and virtual drives.
+There's no sound, live keyboard or mouse control, firmware update entity, or control of other settings such as portrait modes, SSH and virtual drives.
 
 ## Changing the address or token
 

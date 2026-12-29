@@ -57,6 +57,7 @@ ANSWERS: dict[str, dict[str, Any]] = {
         "updatedAt": "",
     },
     "/api/vm/gpio": {"pwr": True, "hdd": False},
+    "/api/vm/mouse-jiggler": {"enabled": False, "mode": "relative"},
     "/api/vm/screen": {
         "bitRate": 20000,
         "bitRateAuto": True,
@@ -154,6 +155,7 @@ def mock_device(
     for path, data in (answers | account).items():
         kwargs = (failures or {}).get(path, {"json": ok(data)})
         aioclient_mock.get(URL + path, **kwargs)
+    aioclient_mock.get(f"{URL}/api/vm/gpio/events", status=204)
 
 
 async def setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:

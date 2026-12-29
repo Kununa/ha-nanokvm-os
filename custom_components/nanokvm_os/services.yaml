@@ -1,0 +1,30 @@
+type_text:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: nanokvm_os
+    text:
+      required: true
+      selector:
+        text:
+          multiline: true
+    layout:
+      default: en_us
+      selector:
+        select:
+          translation_key: layout
+          mode: dropdown
+          options:
+            - en_us
+            - en_gb
+            - de
+            - fr
+            - es
+            - it
+            - ru
+            - ja
+    slow:
+      default: false
+      selector:
+        boolean:

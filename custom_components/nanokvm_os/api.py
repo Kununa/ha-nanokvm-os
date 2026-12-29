@@ -6,6 +6,7 @@ import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
+import json as jsonlib
 from typing import Any
 
 import aiohttp
@@ -19,6 +20,10 @@ VIDEO_EXTRA_SECONDS = 20
 # How long a stream may be silent.
 STREAM_READ_SECONDS = 60
 MJPEG_PATH = "/api/stream/mjpeg"
+JIGGLER_PATH = "/api/vm/mouse-jiggler"
+# The longest that typing a text takes.
+TYPE_SECONDS = 25
+TYPE_SLOWLY_SECONDS = 50
 # The meaning of a code depends on the request.
 CODE_INPUT_BUSY = -4
 CODE_POWER_CYCLE = -5
@@ -67,6 +72,7 @@ class NanoKVMData:
     gpio: dict[str, Any]
     screen: dict[str, Any]
     video: dict[str, Any]
+    jiggler: dict[str, Any]
 
 
 def _check_status(status: int, path: str) -> None:
@@ -185,6 +191,8 @@ class NanoKVMClient:
                 if role == ROLE_ADMIN
                 else {}
             ),
+            # Only administrators can read it.
+            jiggler=await self._optional(JIGGLER_PATH) if role == ROLE_ADMIN else {},
         )
 
     async def async_press(self, button: str, duration_ms: int = PRESS_MS) -> None:
@@ -214,6 +222,44 @@ class NanoKVMClient:
     async def async_set_codec(self, codec: str) -> None:
         """Select the codec of the Direct and WebRTC streams."""
         await self._request("POST", "/api/stream/state", {"codec": codec})
+
+    async def async_set_jiggler(self, enabled: bool) -> None:
+        """Turn the mouse jiggler on or off."""
+        # Turning it off twice is an error, and turning it on twice sets the mode.
+        if (await self._request("GET", JIGGLER_PATH)).get("enabled") is enabled:
+            return
+        await self._request(
+            "POST", f"{JIGGLER_PATH}/", {"enabled": enabled, "mode": "relative"}
+        )
+
+    async def async_type_text(self, text: str, layout: str, slow: bool) -> None:
+        """Type a text on the computer's keyboard."""
+        # The device answers when it has typed everything.
+        await self._request(
+            "POST",
+            "/api/hid/paste",
+            {"content": text, "langue": layout, "speed": "slow" if slow else "normal"},
+            extra_seconds=TYPE_SLOWLY_SECONDS if slow else TYPE_SECONDS,
+        )
+
+    async def async_led_events(self) -> AsyncIterator[dict[str, bool] | None]:
+        """Yield the computer's LEDs now and at every change.
+
+        None means that they can't be read. Ends with an error if they aren't used.
+        """
+        timeout = aiohttp.ClientTimeout(
+            total=None, sock_connect=TIMEOUT_SECONDS, sock_read=STREAM_READ_SECONDS
+        )
+        path = "/api/vm/gpio/events"
+        async with self._open("GET", path, timeout) as response:
+            async for line in response.content:
+                if not line.startswith(b"data:"):
+                    continue
+                try:
+                    leds = jsonlib.loads(line.removeprefix(b"data:"))
+                except ValueError as err:
+                    raise NanoKVMError(f"{path} didn't send JSON") from err
+                yield leds if isinstance(leds, dict) else None
 
     async def async_reset_hdmi(self) -> None:
         """Restart HDMI capture."""

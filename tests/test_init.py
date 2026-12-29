@@ -8,11 +8,11 @@ import pytest
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 
-from custom_components.nanokvm_os.const import SCAN_INTERVAL
+from custom_components.nanokvm_os.const import DOMAIN, SCAN_INTERVAL
 
-from .conftest import TOKEN, URL, mock_device, setup, state_of
+from .conftest import DEVICE_KEY, TOKEN, URL, mock_device, setup, state_of
 
 
 async def test_setup_and_unload(hass, entry, aioclient_mock, answers) -> None:
@@ -69,6 +69,14 @@ async def test_rejected_token_starts_reauth(hass, entry, aioclient_mock, answers
 async def test_goes_unavailable_and_recovers(
     hass, entry, aioclient_mock, answers, freezer: FrozenDateTimeFactory
 ) -> None:
+    # Disabled, the disk activity sensor doesn't listen. That would never be done.
+    er.async_get(hass).async_get_or_create(
+        "binary_sensor",
+        DOMAIN,
+        f"{DEVICE_KEY}_disk_activity",
+        config_entry=entry,
+        disabled_by=er.RegistryEntryDisabler.USER,
+    )
     mock_device(aioclient_mock, answers)
     await setup(hass, entry)
     boot = state_of(hass, "sensor", "last_boot")

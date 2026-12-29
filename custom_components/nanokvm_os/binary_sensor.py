@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 
 from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
@@ -11,15 +13,20 @@ from homeassistant.components.binary_sensor import (
     BinarySensorEntityDescription,
 )
 from homeassistant.const import EntityCategory
-from homeassistant.core import HomeAssistant
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.event import async_call_later
 
-from .api import NanoKVMData
-from .const import ROLE_VIEWER
+from .api import NanoKVMData, NanoKVMError
+from .const import LOGGER, ROLE_VIEWER
 from .coordinator import NanoKVMConfigEntry
 from .entity import NanoKVMEntity
 
 PARALLEL_UPDATES = 0
+
+# The LED flickers. Without a hold, every flicker would be two states in the history.
+DISK_HOLD_SECONDS = 30
+DISK_RETRY_SECONDS = 30
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -78,6 +85,10 @@ BINARY_SENSORS = (
     ),
 )
 
+DISK_ACTIVITY = BinarySensorEntityDescription(
+    key="disk_activity", translation_key="disk_activity"
+)
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -91,6 +102,8 @@ async def async_setup_entry(
         for description in BINARY_SENSORS
         if description.viewer or coordinator.role != ROLE_VIEWER
     )
+    if coordinator.role != ROLE_VIEWER:
+        async_add_entities([NanoKVMDiskActivity(coordinator, DISK_ACTIVITY)])
 
 
 class NanoKVMBinarySensor(NanoKVMEntity, BinarySensorEntity):
@@ -102,3 +115,59 @@ class NanoKVMBinarySensor(NanoKVMEntity, BinarySensorEntity):
     def is_on(self) -> bool | None:
         """Return the state."""
         return self.entity_description.value_fn(self.coordinator.data)
+
+
+class NanoKVMDiskActivity(NanoKVMEntity, BinarySensorEntity):
+    """The computer's disk LED: on until it has been dark for a while.
+
+    It flickers too fast to poll, so the device reports every change.
+    """
+
+    _attr_is_on: bool | None = None
+    _cancel_off: CALLBACK_TYPE | None = None
+
+    async def async_added_to_hass(self) -> None:
+        """Start to listen."""
+        await super().async_added_to_hass()
+        task = self.coordinator.config_entry.async_create_background_task(
+            self.hass, self._async_listen(), "nanokvm_os disk activity"
+        )
+        self.async_on_remove(task.cancel)
+        self.async_on_remove(self._stop_hold)
+
+    async def _async_listen(self) -> None:
+        while True:
+            try:
+                async for leds in self.coordinator.client.async_led_events():
+                    self._handle(leds.get("hdd") if leds else None)
+            except NanoKVMError as err:
+                LOGGER.debug("No LED events: %s", err)
+            self._handle(None)
+            await asyncio.sleep(DISK_RETRY_SECONDS)
+
+    @callback
+    def _handle(self, active: bool | None) -> None:
+        self._stop_hold()
+        if active is False and self._attr_is_on:
+            self._cancel_off = async_call_later(
+                self.hass, DISK_HOLD_SECONDS, self._hold_ended
+            )
+        else:
+            self._set(active)
+
+    @callback
+    def _hold_ended(self, _now: datetime) -> None:
+        self._cancel_off = None
+        self._set(False)
+
+    @callback
+    def _stop_hold(self) -> None:
+        if self._cancel_off:
+            self._cancel_off()
+            self._cancel_off = None
+
+    @callback
+    def _set(self, active: bool | None) -> None:
+        if active is not self._attr_is_on:
+            self._attr_is_on = active
+            self.async_write_ha_state()

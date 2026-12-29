@@ -1,6 +1,7 @@
 {
   "entity": {
     "binary_sensor": {
+      "disk_activity": { "default": "mdi:harddisk" },
       "num_lock": { "default": "mdi:numeric" },
       "caps_lock": { "default": "mdi:format-letter-case-upper" },
       "scroll_lock": { "default": "mdi:arrow-up-down" }
@@ -42,7 +43,11 @@
       "hdmi_capture": {
         "default": "mdi:video-input-hdmi",
         "state": { "off": "mdi:video-off" }
-      }
+      },
+      "mouse_jiggler": { "default": "mdi:mouse-move-vertical" }
     }
+  },
+  "services": {
+    "type_text": { "service": "mdi:keyboard" }
   }
 }

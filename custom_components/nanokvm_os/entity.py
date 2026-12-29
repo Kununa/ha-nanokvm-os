@@ -15,6 +15,24 @@ from .const import DOMAIN
 from .coordinator import NanoKVMCoordinator
 
 
+async def async_send(
+    request: Awaitable[None], code: int, translation_key: str
+) -> None:
+    """Send a request. An answer with this code gets a message of its own."""
+    try:
+        await request
+    except NanoKVMError as err:
+        if isinstance(err, NanoKVMApiError) and err.code == code:
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key=translation_key
+            ) from err
+        raise HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key="request_failed",
+            translation_placeholders={"error": str(err)},
+        ) from err
+
+
 class NanoKVMEntity(CoordinatorEntity[NanoKVMCoordinator]):
     """An entity of one device."""
 
@@ -41,18 +59,7 @@ class NanoKVMEntity(CoordinatorEntity[NanoKVMCoordinator]):
         self, request: Awaitable[None], code: int, translation_key: str
     ) -> None:
         """Send a request. An answer with this code gets a message of its own."""
-        try:
-            await request
-        except NanoKVMError as err:
-            if isinstance(err, NanoKVMApiError) and err.code == code:
-                raise HomeAssistantError(
-                    translation_domain=DOMAIN, translation_key=translation_key
-                ) from err
-            raise HomeAssistantError(
-                translation_domain=DOMAIN,
-                translation_key="request_failed",
-                translation_placeholders={"error": str(err)},
-            ) from err
+        await async_send(request, code, translation_key)
 
     async def _async_change(self, request: Awaitable[None]) -> None:
         """Change a setting, then read what the device made of it."""
