@@ -1,0 +1,127 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to NanoKVM OS",
+        "description": "Create an API token on the device under Settings > System > Users and security > Users > API tokens. The role decides what you get: Viewer for sensors only, User to also press the computer's buttons, Administrator for everything.",
+        "data": {
+          "url": "Address",
+          "api_token": "API token",
+          "verify_ssl": "Verify the TLS certificate"
+        },
+        "data_description": {
+          "url": "For example nanokvm.local. HTTPS is used unless you type http://.",
+          "api_token": "Starts with nkt_.",
+          "verify_ssl": "Turn this off if the device uses its own self-signed certificate."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure NanoKVM OS",
+        "data": {
+          "url": "Address",
+          "api_token": "API token",
+          "verify_ssl": "Verify the TLS certificate"
+        },
+        "data_description": {
+          "url": "For example nanokvm.local. HTTPS is used unless you type http://.",
+          "api_token": "Starts with nkt_.",
+          "verify_ssl": "Turn this off if the device uses its own self-signed certificate."
+        }
+      },
+      "reauth_confirm": {
+        "title": "API token rejected",
+        "description": "The device no longer accepts the API token. Create a new one and enter it here.",
+        "data": {
+          "api_token": "API token"
+        },
+        "data_description": {
+          "api_token": "Starts with nkt_."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Can't connect to a device running NanoKVM OS at this address. If you typed http://, the device may only accept HTTPS.",
+      "invalid_auth": "The device rejected the API token.",
+      "invalid_certificate": "The device's TLS certificate isn't trusted. If it's self-signed, turn off certificate verification.",
+      "invalid_url": "This isn't a valid address.",
+      "no_device_key": "The device didn't report its device key, so it can't be identified.",
+      "unknown": "Unexpected error. See the Home Assistant log."
+    },
+    "abort": {
+      "already_configured": "This device is already set up.",
+      "reauth_successful": "The API token was updated.",
+      "reconfigure_successful": "The settings were updated.",
+      "wrong_device": "This address belongs to a different NanoKVM."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "power": {
+        "name": "Computer power"
+      },
+      "hdmi_signal": {
+        "name": "HDMI signal"
+      },
+      "num_lock": {
+        "name": "Num Lock"
+      },
+      "caps_lock": {
+        "name": "Caps Lock"
+      },
+      "scroll_lock": {
+        "name": "Scroll Lock"
+      }
+    },
+    "button": {
+      "power_button": {
+        "name": "Power button"
+      },
+      "force_off": {
+        "name": "Force power off"
+      },
+      "reset_button": {
+        "name": "Reset button"
+      },
+      "reset_hdmi": {
+        "name": "Reset HDMI"
+      },
+      "reset_hid": {
+        "name": "Reset USB"
+      },
+      "reboot": {
+        "name": "Restart NanoKVM"
+      }
+    },
+    "sensor": {
+      "ip_address": {
+        "name": "IP address"
+      },
+      "cpu_temperature": {
+        "name": "CPU temperature"
+      },
+      "cpu_usage": {
+        "name": "CPU usage"
+      },
+      "memory_used": {
+        "name": "Memory used"
+      },
+      "system_storage_used": {
+        "name": "System storage used"
+      },
+      "data_storage_used": {
+        "name": "Data storage used"
+      },
+      "last_boot": {
+        "name": "Last boot"
+      }
+    }
+  },
+  "exceptions": {
+    "input_busy": {
+      "message": "Someone is controlling the computer in a browser. Try again when they have released control."
+    },
+    "press_failed": {
+      "message": "The NanoKVM couldn't do this: {error}"
+    }
+  }
+}

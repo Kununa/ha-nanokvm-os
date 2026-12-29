@@ -1,0 +1,108 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="custom_components/nanokvm_os/brand/dark_icon@2x.png">
+    <img src="custom_components/nanokvm_os/brand/icon@2x.png" alt="Icon: a monitor connected to a small box" width="128">
+  </picture>
+</p>
+
+# NanoKVM OS for Home Assistant
+
+[![Tests](https://github.com/Kununa/ha-nanokvm-os/actions/workflows/tests.yml/badge.svg)](https://github.com/Kununa/ha-nanokvm-os/actions/workflows/tests.yml)
+[![Validate](https://github.com/Kununa/ha-nanokvm-os/actions/workflows/validate.yml/badge.svg)](https://github.com/Kununa/ha-nanokvm-os/actions/workflows/validate.yml)
+
+> **Vibe coded, and not yet tested on a real device.** This integration was
+> written almost entirely by an AI (Claude Code) from the NanoKVM OS API
+> description and source code. It has an automated test suite, but that runs
+> against simulated answers. Use it at your own risk, and expect rough edges.
+
+Monitors a NanoKVM that runs [NanoKVM OS](https://github.com/dormancygrace/NanoKVM-OS), the community firmware, and presses the power and reset buttons of the computer behind it.
+
+**Using Sipeed's stock firmware?** This integration won't work with it. Use [homeassistant-nanokvm](https://github.com/chiconws/homeassistant-nanokvm) instead.
+
+## Requirements
+
+- Home Assistant 2026.10 or newer.
+- A NanoKVM running NanoKVM OS. The API was checked against version 6.0.0.
+- For the computer's power state and buttons: the ATX cable, including the power LED.
+
+## Installation
+
+### HACS
+
+1. In HACS, open the menu and choose **Custom repositories**. Add `https://github.com/Kununa/ha-nanokvm-os` as an **Integration**.
+2. Install **NanoKVM OS**, then restart Home Assistant.
+
+### Manual
+
+1. Copy `custom_components/nanokvm_os` to `/config/custom_components/nanokvm_os` on your Home Assistant host.
+2. Restart Home Assistant.
+
+## Setup
+
+1. On the NanoKVM, go to **Settings → System → Users and security → Users → API tokens → Create a token**. The token is shown only once.
+2. In Home Assistant, go to **Settings → Devices & services → Add integration → NanoKVM OS** and enter:
+   - **Address**: for example `nanokvm.local`. HTTPS is used unless you type `http://`.
+   - **API token**: starts with `nkt_`.
+   - **Verify the TLS certificate**: turn this off if the device uses its own self-signed certificate. The connection is still encrypted, but Home Assistant can't tell whether it's talking to the real device, so only do this on a network you trust.
+
+Avoid `http://`: anyone on the way can read the token.
+
+### Which role to choose
+
+| Role of the token | What you get |
+|---|---|
+| Viewer | Sensors, without the computer's power state |
+| **User** | Also the computer's power state, its power and reset buttons, and *Reset HDMI* |
+| Administrator | Also *Reset USB* and *Restart NanoKVM* |
+
+Pick the lowest role that does what you need.
+
+## Entities
+
+| Entity | Type | Notes |
+|---|---|---|
+| Computer power | Binary sensor | From the power LED. Unknown if **Host LEDs** is off on the NanoKVM |
+| HDMI signal | Binary sensor | |
+| Num Lock, Caps Lock, Scroll Lock | Binary sensors | Unknown until the computer has reported them |
+| Power button | Button | Short press |
+| Force power off | Button | Holds the power button for 5 seconds. Disabled by default, because it cuts the power without a shutdown |
+| Reset button | Button | |
+| Reset HDMI | Button | Restarts HDMI capture |
+| Reset USB | Button | Reconnects the emulated keyboard, mouse and other USB devices |
+| Restart NanoKVM | Button | Restarts the NanoKVM, not the computer |
+| IP address, CPU temperature, CPU usage, memory used, last boot | Sensors | Of the NanoKVM |
+| System storage used, data storage used | Sensors | The `/` and `/data` partitions |
+
+The device is polled every 30 seconds. The power and reset buttons are refused while someone controls the computer in a browser.
+
+## Not included
+
+There's no video, firmware update entity, or control of settings such as the mouse jiggler, SSH and virtual drives.
+
+## Changing the address or token
+
+Use **Reconfigure** on the integration. If the token is revoked or expires, Home Assistant asks for a new one. After changing to a token with a different role, delete entities you no longer need.
+
+## Development
+
+Home Assistant doesn't run on Windows, so the tests run in a Linux container:
+
+```sh
+docker build -f Dockerfile.test -t nanokvm-os-test .
+docker run --rm -v "${PWD}:/src:ro" nanokvm-os-test
+```
+
+On Linux or macOS you can also run them directly:
+
+```sh
+pip install -r requirements_test.txt
+pytest
+```
+
+**Releasing:** GitHub → *Actions* → *Release* → *Run workflow*, enter the new version (e.g. `0.2.0`). The workflow runs the tests, sets the version in `manifest.json`, tags it, and publishes a release with `nanokvm_os.zip`, which HACS installs.
+
+The PNGs in `custom_components/nanokvm_os/brand/` are generated from [`brand-src/icon.svg`](brand-src/icon.svg) with [`brand-src/make_brand.py`](brand-src/make_brand.py).
+
+## Disclaimer
+
+This is an unofficial project and isn't affiliated with or endorsed by the NanoKVM OS project or Sipeed. *NanoKVM* is a trademark of its respective owner.

@@ -1,0 +1,23 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "num_lock": { "default": "mdi:numeric" },
+      "caps_lock": { "default": "mdi:format-letter-case-upper" },
+      "scroll_lock": { "default": "mdi:arrow-up-down" }
+    },
+    "button": {
+      "power_button": { "default": "mdi:power" },
+      "force_off": { "default": "mdi:power-off" },
+      "reset_button": { "default": "mdi:restart" },
+      "reset_hdmi": { "default": "mdi:video-input-hdmi" },
+      "reset_hid": { "default": "mdi:usb-port" }
+    },
+    "sensor": {
+      "ip_address": { "default": "mdi:ip-network" },
+      "cpu_usage": { "default": "mdi:chip" },
+      "memory_used": { "default": "mdi:memory" },
+      "system_storage_used": { "default": "mdi:micro-sd" },
+      "data_storage_used": { "default": "mdi:micro-sd" }
+    }
+  }
+}
