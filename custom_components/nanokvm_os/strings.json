@@ -1,5 +1,6 @@
 {
   "config": {
+    "flow_title": "{name}",
     "step": {
       "user": {
         "title": "Connect to NanoKVM OS",
@@ -11,6 +12,18 @@
         },
         "data_description": {
           "url": "For example nanokvm.local. HTTPS is used unless you type http://.",
+          "api_token": "Starts with nkt_.",
+          "verify_ssl": "Turn this off if the device uses its own self-signed certificate."
+        }
+      },
+      "discovery_confirm": {
+        "title": "Connect to {name}",
+        "description": "Found {name} ({model}) at {url}.\n\nCreate an API token on the device under Settings > System > Users and security > Users > API tokens. The role decides what you get: Viewer for sensors only, User to also press the computer's buttons, Administrator for everything.",
+        "data": {
+          "api_token": "API token",
+          "verify_ssl": "Verify the TLS certificate"
+        },
+        "data_description": {
           "api_token": "Starts with nkt_.",
           "verify_ssl": "Turn this off if the device uses its own self-signed certificate."
         }
@@ -49,6 +62,7 @@
     },
     "abort": {
       "already_configured": "This device is already set up.",
+      "already_in_progress": "This device is already being set up.",
       "reauth_successful": "The API token was updated.",
       "reconfigure_successful": "The settings were updated.",
       "wrong_device": "This address belongs to a different NanoKVM."
