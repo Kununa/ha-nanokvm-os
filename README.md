@@ -10,10 +10,10 @@
 [![Tests](https://github.com/Kununa/ha-nanokvm-os/actions/workflows/tests.yml/badge.svg)](https://github.com/Kununa/ha-nanokvm-os/actions/workflows/tests.yml)
 [![Validate](https://github.com/Kununa/ha-nanokvm-os/actions/workflows/validate.yml/badge.svg)](https://github.com/Kununa/ha-nanokvm-os/actions/workflows/validate.yml)
 
-> **Vibe coded, and not yet tested on a real device.** This integration was
+> **Vibe coded, and only partly tested on a real device.** This integration was
 > written almost entirely by an AI (Claude Code) from the NanoKVM OS API
-> description and source code. It has an automated test suite, but that runs
-> against simulated answers. Use it at your own risk, and expect rough edges.
+> description and source code. Discovery, setup and the sensors were tried on a
+> NanoKVM PCIe. The buttons have only run against simulated answers. Use it at your own risk, and expect rough edges.
 
 Monitors a NanoKVM that runs [NanoKVM OS](https://github.com/dormancygrace/NanoKVM-OS), the community firmware, and presses the power and reset buttons of the computer behind it.
 
@@ -71,7 +71,7 @@ Pick the lowest role that does what you need.
 | Entity | Type | Notes |
 |---|---|---|
 | Computer power | Binary sensor | From the power LED. Unknown if **Host LEDs** is off on the NanoKVM |
-| HDMI signal | Binary sensor | |
+| HDMI signal | Binary sensor | Unknown while HDMI capture is off, or may have stopped because nobody is watching |
 | Num Lock, Caps Lock, Scroll Lock | Binary sensors | Unknown until the computer has reported them |
 | Power button | Button | Short press |
 | Force power off | Button | Holds the power button for 5 seconds. Disabled by default, because it cuts the power without a shutdown |

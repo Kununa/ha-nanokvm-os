@@ -14,13 +14,15 @@ A Home Assistant custom integration, `nanokvm_os`, for NanoKVMs that run the com
 
 ## API facts
 
-From NanoKVM OS 6.0.0: `web/public/openapi.json`, `docs/API.md` and the handlers in `server-cpp/src`. Not yet checked on a device.
+From NanoKVM OS 6.0.0: `web/public/openapi.json`, `docs/API.md` and the handlers in `server-cpp/src`. Discovery, setup and the sensors were checked on a NanoKVM PCIe, the buttons not yet.
 
 - Answers are `{code, msg, data}`. Most errors come with HTTP 200 and a non-zero `code`. 401 and 403 bodies are plain JSON strings.
 - `GET /api/auth/account` returns the role of the token, not of the account.
 - `/api/vm/gpio` is closed to viewers. GET fails with -1 when "Host LEDs" is off; POST fails with -4 while a browser has input control, and answers only when the button is released.
 - `/api/hid/reset` and `/api/vm/system/reboot` need the admin role.
 - `/api/vm/hdmi/reset` and `/api/hid/reset` aren't in the OpenAPI description, so they can change between releases.
+- `/api/vm/hdmi` reports `signal: false` while capture is stopped for idling (`idleTimeout` set, no viewers), and doesn't say that it is stopped.
+- `model` in `/api/vm/info` is a full name (`NanoKVM PCIe`), in the mDNS announcement a short one (`PCIE`).
 - `deviceKey` from `/api/vm/info` is the unique ID.
 - mDNS: `_nanokvm._tcp`, with `proto` and `model` but no device key (`docs/DISCOVERY.md`). A discovery flow therefore uses the hostname as its unique ID until a token gives access to the device key. Announcements can be forged: never let one change an entry or send a stored token to its address.
 - API tokens are made at `/#/settings/system-users` in the web interface. The setup texts link to it, with the address of the device.

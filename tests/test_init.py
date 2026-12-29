@@ -23,7 +23,7 @@ async def test_setup_and_unload(hass, entry, aioclient_mock, answers) -> None:
     (device,) = dr.async_entries_for_config_entry(dr.async_get(hass), entry.entry_id)
     assert (device.name, device.model, device.sw_version, device.configuration_url) == (
         "nanokvm",
-        "NanoKVM PCIE",
+        "NanoKVM PCIe",
         "6.0.0",
         URL,
     )

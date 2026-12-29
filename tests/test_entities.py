@@ -53,6 +53,23 @@ async def test_missing_parts_are_unknown(hass, entry, aioclient_mock, answers) -
 
 
 @pytest.mark.parametrize(
+    ("hdmi", "state"),
+    [
+        ({"signal": False}, "off"),
+        ({"signal": False, "idleTimeout": 5, "viewerCount": 1}, "off"),
+        ({"signal": False, "idleTimeout": 5}, "unknown"),
+        ({"signal": True, "idleTimeout": 5}, "on"),
+        ({"signal": False, "enabled": False}, "unknown"),
+    ],
+)
+async def test_hdmi_signal(hass, entry, aioclient_mock, answers, hdmi, state) -> None:
+    answers["/api/vm/hdmi"].update(hdmi)
+    mock_device(aioclient_mock, answers)
+    await setup(hass, entry)
+    assert state_of(hass, "binary_sensor", "hdmi_signal") == state
+
+
+@pytest.mark.parametrize(
     ("role", "buttons"),
     [
         (

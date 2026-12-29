@@ -35,6 +35,20 @@ def _lock_key(name: str) -> Callable[[NanoKVMData], bool | None]:
     return lambda data: data.leds.get(name) if data.leds.get("known") else None
 
 
+def _hdmi_signal(data: NanoKVMData) -> bool | None:
+    """Read the signal, unknown while the device may not be looking for one.
+
+    With an idle timeout, capture stops when nobody watches. The device then
+    reports no signal, whatever the computer sends.
+    """
+    hdmi = data.hdmi
+    if not hdmi.get("enabled"):
+        return None
+    if not hdmi.get("signal") and hdmi.get("idleTimeout") and not hdmi.get("viewerCount"):
+        return None
+    return hdmi.get("signal")
+
+
 BINARY_SENSORS = (
     NanoKVMBinarySensorDescription(
         key="power",
@@ -47,7 +61,7 @@ BINARY_SENSORS = (
         key="hdmi_signal",
         translation_key="hdmi_signal",
         device_class=BinarySensorDeviceClass.CONNECTIVITY,
-        value_fn=lambda data: data.hdmi.get("signal"),
+        value_fn=_hdmi_signal,
     ),
     *(
         NanoKVMBinarySensorDescription(

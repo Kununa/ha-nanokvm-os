@@ -30,7 +30,7 @@ ANSWERS: dict[str, dict[str, Any]] = {
         "mdns": "nanokvm.local",
         "application": "6.0.0",
         "deviceKey": DEVICE_KEY,
-        "model": "PCIE",
+        "model": "NanoKVM PCIe",
     },
     "/api/vm/dashboard": {
         "application": "6.0.0",

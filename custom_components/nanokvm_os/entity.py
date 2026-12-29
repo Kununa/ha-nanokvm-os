@@ -28,7 +28,7 @@ class NanoKVMEntity(CoordinatorEntity[NanoKVMCoordinator]):
             identifiers={(DOMAIN, str(entry.unique_id))},
             name=entry.title,
             manufacturer="Sipeed",
-            model=f"NanoKVM {info['model']}" if info.get("model") else "NanoKVM",
+            model=info.get("model") or "NanoKVM",
             sw_version=info.get("application"),
             configuration_url=entry.data[CONF_URL],
         )
