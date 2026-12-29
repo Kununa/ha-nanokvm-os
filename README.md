@@ -84,6 +84,7 @@ Pick the lowest role that does what you need.
 | System storage used, data storage used | Sensors | The `/` and `/data` partitions |
 | Input resolution | Sensor | Size of the computer's picture. Unknown without an HDMI signal |
 | Stream frame rate, stream bitrate, viewers | Sensors | Measured now. The bitrate covers H.264 and H.265 |
+| Token role | Sensor | Role of the API token: Viewer, User or Administrator. Read when the integration starts |
 | HDMI capture | Switch | Turns HDMI capture on and off |
 
 ### Camera

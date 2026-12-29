@@ -152,3 +152,18 @@ async def test_reboot_may_drop_the_connection(hass, entry, aioclient_mock, answe
         f"{URL}/api/vm/system/reboot", exc=aiohttp.ServerDisconnectedError()
     )
     await _press(hass, "reboot")
+
+
+@pytest.mark.parametrize(
+    ("role", "state"),
+    [
+        ("viewer", "viewer"),
+        ("user", "user"),
+        ("admin", "admin"),
+        ("something new", "unknown"),
+    ],
+)
+async def test_token_role(hass, entry, aioclient_mock, answers, role, state) -> None:
+    mock_device(aioclient_mock, answers, role=role)
+    await setup(hass, entry)
+    assert state_of(hass, "sensor", "token_role") == state

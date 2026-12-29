@@ -192,6 +192,14 @@
       "viewers": {
         "name": "Viewers",
         "unit_of_measurement": "viewers"
+      },
+      "token_role": {
+        "name": "Token role",
+        "state": {
+          "viewer": "Viewer",
+          "user": "User",
+          "admin": "Administrator"
+        }
       }
     },
     "switch": {

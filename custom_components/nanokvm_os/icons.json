@@ -35,7 +35,8 @@
       "data_storage_used": { "default": "mdi:micro-sd" },
       "input_resolution": { "default": "mdi:monitor" },
       "stream_frame_rate": { "default": "mdi:filmstrip" },
-      "viewers": { "default": "mdi:eye" }
+      "viewers": { "default": "mdi:eye" },
+      "token_role": { "default": "mdi:account-key" }
     },
     "switch": {
       "hdmi_capture": {

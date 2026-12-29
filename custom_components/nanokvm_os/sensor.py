@@ -22,6 +22,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
+from .const import ROLES
 from .coordinator import NanoKVMConfigEntry, NanoKVMCoordinator
 from .entity import NanoKVMEntity
 
@@ -68,6 +69,11 @@ def _input_resolution(coordinator: NanoKVMCoordinator) -> str | None:
     screen = coordinator.data.screen
     width, height = screen.get("inputWidth"), screen.get("inputHeight")
     return f"{width}x{height}" if width and height else None
+
+
+def _token_role(coordinator: NanoKVMCoordinator) -> str | None:
+    """Return the role that decided which entities there are."""
+    return coordinator.role if coordinator.role in ROLES else None
 
 
 SENSORS = (
@@ -140,6 +146,14 @@ SENSORS = (
         state_class=SensorStateClass.MEASUREMENT,
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda coordinator: coordinator.data.hdmi.get("viewerCount"),
+    ),
+    NanoKVMSensorDescription(
+        key="token_role",
+        translation_key="token_role",
+        device_class=SensorDeviceClass.ENUM,
+        options=list(ROLES),
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=_token_role,
     ),
 )
 
