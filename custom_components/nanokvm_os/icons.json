@@ -12,12 +12,33 @@
       "reset_hdmi": { "default": "mdi:video-input-hdmi" },
       "reset_hid": { "default": "mdi:usb-port" }
     },
+    "number": {
+      "mjpeg_quality": { "default": "mdi:image-check" },
+      "hdmi_idle_timeout": { "default": "mdi:timer-off-outline" }
+    },
+    "select": {
+      "monitor_resolution": { "default": "mdi:monitor-screenshot" },
+      "stream_resolution": { "default": "mdi:resize" },
+      "frame_rate": { "default": "mdi:filmstrip" },
+      "bitrate": { "default": "mdi:speedometer" },
+      "codec": { "default": "mdi:file-video" },
+      "transport": { "default": "mdi:transit-connection-variant" }
+    },
     "sensor": {
       "ip_address": { "default": "mdi:ip-network" },
       "cpu_usage": { "default": "mdi:chip" },
       "memory_used": { "default": "mdi:memory" },
       "system_storage_used": { "default": "mdi:micro-sd" },
-      "data_storage_used": { "default": "mdi:micro-sd" }
+      "data_storage_used": { "default": "mdi:micro-sd" },
+      "input_resolution": { "default": "mdi:monitor" },
+      "stream_frame_rate": { "default": "mdi:filmstrip" },
+      "viewers": { "default": "mdi:eye" }
+    },
+    "switch": {
+      "hdmi_capture": {
+        "default": "mdi:video-input-hdmi",
+        "state": { "off": "mdi:video-off" }
+      }
     }
   }
 }

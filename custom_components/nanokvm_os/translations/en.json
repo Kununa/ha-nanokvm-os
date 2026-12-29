@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Connect to NanoKVM OS",
-        "description": "Create an API token on the device under **Settings → System → Users and security → Users → API tokens**. It's shown only once.\n\n**Which role to choose**\n\n- **Viewer**: sensors only\n- **User**: also the computer's power state, the power and reset buttons, and *Reset HDMI*\n- **Administrator**: also *Reset USB* and *Restart NanoKVM*",
+        "description": "Create an API token on the device under **Settings → System → Users and security → Users → API tokens**. It's shown only once.\n\n**Which role to choose**\n\n- **Viewer**: sensors only\n- **User**: also the computer's power state, the power and reset buttons, and *Reset HDMI*\n- **Administrator**: also the HDMI switch, the video settings, *Reset USB* and *Restart NanoKVM*",
         "data": {
           "url": "Address",
           "api_token": "API token",
@@ -18,7 +18,7 @@
       },
       "discovery_confirm": {
         "title": "Connect to {name}",
-        "description": "Found a NanoKVM ({model}) at {url}.\n\n[Create an API token on the device]({token_url}), under **API tokens**. It's shown only once.\n\n**Which role to choose**\n\n- **Viewer**: sensors only\n- **User**: also the computer's power state, the power and reset buttons, and *Reset HDMI*\n- **Administrator**: also *Reset USB* and *Restart NanoKVM*",
+        "description": "Found a NanoKVM ({model}) at {url}.\n\n[Create an API token on the device]({token_url}), under **API tokens**. It's shown only once.\n\n**Which role to choose**\n\n- **Viewer**: sensors only\n- **User**: also the computer's power state, the power and reset buttons, and *Reset HDMI*\n- **Administrator**: also the HDMI switch, the video settings, *Reset USB* and *Restart NanoKVM*",
         "data": {
           "api_token": "API token",
           "verify_ssl": "Verify the TLS certificate"
@@ -107,6 +107,52 @@
         "name": "Restart NanoKVM"
       }
     },
+    "number": {
+      "mjpeg_quality": {
+        "name": "MJPEG quality"
+      },
+      "hdmi_idle_timeout": {
+        "name": "HDMI idle timeout"
+      }
+    },
+    "select": {
+      "monitor_resolution": {
+        "name": "Monitor resolution",
+        "state": {
+          "auto": "Automatic"
+        }
+      },
+      "stream_resolution": {
+        "name": "Stream resolution",
+        "state": {
+          "input": "Same as input"
+        }
+      },
+      "frame_rate": {
+        "name": "Frame rate"
+      },
+      "bitrate": {
+        "name": "Bitrate",
+        "state": {
+          "auto": "Automatic"
+        }
+      },
+      "codec": {
+        "name": "Codec",
+        "state": {
+          "h264": "H.264",
+          "h265": "H.265"
+        }
+      },
+      "transport": {
+        "name": "Transport",
+        "state": {
+          "direct": "Direct",
+          "webrtc": "WebRTC",
+          "mjpeg": "MJPEG"
+        }
+      }
+    },
     "sensor": {
       "ip_address": {
         "name": "IP address"
@@ -128,6 +174,24 @@
       },
       "last_boot": {
         "name": "Last boot"
+      },
+      "input_resolution": {
+        "name": "Input resolution"
+      },
+      "stream_frame_rate": {
+        "name": "Stream frame rate"
+      },
+      "stream_bitrate": {
+        "name": "Stream bitrate"
+      },
+      "viewers": {
+        "name": "Viewers",
+        "unit_of_measurement": "viewers"
+      }
+    },
+    "switch": {
+      "hdmi_capture": {
+        "name": "HDMI capture"
       }
     }
   },
@@ -135,8 +199,11 @@
     "input_busy": {
       "message": "Someone is controlling the computer in a browser. Try again when they have released control."
     },
-    "press_failed": {
+    "request_failed": {
       "message": "The NanoKVM couldn't do this: {error}"
+    },
+    "power_cycle_required": {
+      "message": "This NanoKVM has to be unplugged and plugged in again after this change. Make the change on the NanoKVM's own settings page, which guides you through it."
     }
   }
 }

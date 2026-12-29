@@ -129,9 +129,9 @@ async def test_buttons(hass, entry, aioclient_mock, answers, key, path, body) ->
     ("failure", "translation_key"),
     [
         ({"json": {"code": -4, "msg": "busy", "data": None}}, "input_busy"),
-        ({"json": {"code": -2, "msg": "buttons are off", "data": None}}, "press_failed"),
-        ({"status": 403, "json": "forbidden"}, "press_failed"),
-        ({"exc": aiohttp.ClientConnectionError()}, "press_failed"),
+        ({"json": {"code": -2, "msg": "buttons are off", "data": None}}, "request_failed"),
+        ({"status": 403, "json": "forbidden"}, "request_failed"),
+        ({"exc": aiohttp.ClientConnectionError()}, "request_failed"),
     ],
 )
 async def test_failed_press(

@@ -13,7 +13,12 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTemperature
+from homeassistant.const import (
+    PERCENTAGE,
+    EntityCategory,
+    UnitOfDataRate,
+    UnitOfTemperature,
+)
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -58,6 +63,13 @@ def _storage_used(path: str) -> Callable[[NanoKVMCoordinator], float | None]:
     return value
 
 
+def _input_resolution(coordinator: NanoKVMCoordinator) -> str | None:
+    """Return the size of the computer's picture, unknown without a signal."""
+    screen = coordinator.data.screen
+    width, height = screen.get("inputWidth"), screen.get("inputHeight")
+    return f"{width}x{height}" if width and height else None
+
+
 SENSORS = (
     NanoKVMSensorDescription(
         key="ip_address",
@@ -98,6 +110,36 @@ SENSORS = (
         device_class=SensorDeviceClass.TIMESTAMP,
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda coordinator: coordinator.boot_time,
+    ),
+    NanoKVMSensorDescription(
+        key="input_resolution",
+        translation_key="input_resolution",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=_input_resolution,
+    ),
+    NanoKVMSensorDescription(
+        key="stream_frame_rate",
+        translation_key="stream_frame_rate",
+        native_unit_of_measurement="fps",
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda coordinator: coordinator.data.screen.get("measuredFps"),
+    ),
+    NanoKVMSensorDescription(
+        key="stream_bitrate",
+        translation_key="stream_bitrate",
+        device_class=SensorDeviceClass.DATA_RATE,
+        native_unit_of_measurement=UnitOfDataRate.KILOBITS_PER_SECOND,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda coordinator: coordinator.data.screen.get("measuredKbps"),
+    ),
+    NanoKVMSensorDescription(
+        key="viewers",
+        translation_key="viewers",
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda coordinator: coordinator.data.hdmi.get("viewerCount"),
     ),
 )
 

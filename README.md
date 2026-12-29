@@ -13,7 +13,8 @@
 > **Vibe coded, and only partly tested on a real device.** This integration was
 > written almost entirely by an AI (Claude Code) from the NanoKVM OS API
 > description and source code. Discovery, setup and the sensors were tried on a
-> NanoKVM PCIe. The buttons have only run against simulated answers. Use it at your own risk, and expect rough edges.
+> NanoKVM PCIe. The buttons,
+> the HDMI switch and the video settings have only run against simulated answers. Use it at your own risk, and expect rough edges.
 
 Monitors a NanoKVM that runs [NanoKVM OS](https://github.com/dormancygrace/NanoKVM-OS), the community firmware, and presses the power and reset buttons of the computer behind it.
 
@@ -62,7 +63,7 @@ You can always add it by its address instead.
 |---|---|
 | Viewer | Sensors, without the computer's power state |
 | **User** | Also the computer's power state, its power and reset buttons, and *Reset HDMI* |
-| Administrator | Also *Reset USB* and *Restart NanoKVM* |
+| Administrator | Also the HDMI switch, the video settings, *Reset USB* and *Restart NanoKVM* |
 
 Pick the lowest role that does what you need.
 
@@ -81,12 +82,32 @@ Pick the lowest role that does what you need.
 | Restart NanoKVM | Button | Restarts the NanoKVM, not the computer |
 | IP address, CPU temperature, CPU usage, memory used, last boot | Sensors | Of the NanoKVM |
 | System storage used, data storage used | Sensors | The `/` and `/data` partitions |
+| Input resolution | Sensor | Size of the computer's picture. Unknown without an HDMI signal |
+| Stream frame rate, stream bitrate, viewers | Sensors | Measured now. The bitrate covers H.264 and H.265 |
+| HDMI capture | Switch | Turns HDMI capture on and off |
+
+### Video settings
+
+These need an Administrator token. They're the settings of the NanoKVM itself, shared by everyone who watches.
+
+| Entity | Type | Notes |
+|---|---|---|
+| Monitor resolution | Select | What the NanoKVM's monitor offers the computer. Changing it briefly reconnects HDMI. Unknown while a portrait mode is set |
+| Stream resolution | Select | Upper limit of the video sent to viewers |
+| Frame rate | Select | Usually also sets the monitor's refresh rate, which can briefly reconnect HDMI |
+| Bitrate | Select | Upper limit for H.264 and H.265 |
+| Codec | Select | H.264 or H.265. H.264 can't be used for pictures larger than 2560x1440, such as 4K. Unknown until one was chosen or a stream runs |
+| Transport | Select | Direct, WebRTC or MJPEG. Browsers can use their own choice |
+| MJPEG quality | Number | |
+| HDMI idle timeout | Number | Minutes without viewers until capture stops. 0 means never |
+
+The selects only offer what your NanoKVM supports. On models that must be unplugged after a monitor change, Home Assistant refuses the change: make it on the NanoKVM's own settings page.
 
 The device is polled every 30 seconds. The power and reset buttons are refused while someone controls the computer in a browser.
 
 ## Not included
 
-There's no video, firmware update entity, or control of settings such as the mouse jiggler, SSH and virtual drives.
+There's no video, firmware update entity, or control of other settings such as portrait modes, the mouse jiggler, SSH and virtual drives.
 
 ## Changing the address or token
 

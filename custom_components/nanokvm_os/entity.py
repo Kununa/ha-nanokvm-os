@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+from collections.abc import Awaitable
+
 from homeassistant.const import CONF_URL
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import EntityDescription
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .api import CODE_POWER_CYCLE, NanoKVMApiError, NanoKVMError
 from .const import DOMAIN
 from .coordinator import NanoKVMCoordinator
 
@@ -32,3 +36,27 @@ class NanoKVMEntity(CoordinatorEntity[NanoKVMCoordinator]):
             sw_version=info.get("application"),
             configuration_url=entry.data[CONF_URL],
         )
+
+    async def _async_run(
+        self, request: Awaitable[None], code: int, translation_key: str
+    ) -> None:
+        """Send a request. An answer with this code gets a message of its own."""
+        try:
+            await request
+        except NanoKVMError as err:
+            if isinstance(err, NanoKVMApiError) and err.code == code:
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key=translation_key
+                ) from err
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="request_failed",
+                translation_placeholders={"error": str(err)},
+            ) from err
+
+    async def _async_change(self, request: Awaitable[None]) -> None:
+        """Change a setting, then read what the device made of it."""
+        try:
+            await self._async_run(request, CODE_POWER_CYCLE, "power_cycle_required")
+        finally:
+            await self.coordinator.async_request_refresh()

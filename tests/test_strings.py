@@ -5,7 +5,10 @@ from pathlib import Path
 
 from custom_components.nanokvm_os.binary_sensor import BINARY_SENSORS
 from custom_components.nanokvm_os.button import BUTTONS
+from custom_components.nanokvm_os.number import NUMBERS
+from custom_components.nanokvm_os.select import SELECTS
 from custom_components.nanokvm_os.sensor import SENSORS
+from custom_components.nanokvm_os.switch import SWITCHES
 
 ROOT = Path(__file__).parent.parent / "custom_components" / "nanokvm_os"
 
@@ -16,6 +19,9 @@ def test_translations() -> None:
     for platform, descriptions in (
         ("binary_sensor", BINARY_SENSORS),
         ("button", BUTTONS),
+        ("number", NUMBERS),
+        ("select", SELECTS),
         ("sensor", SENSORS),
+        ("switch", SWITCHES),
     ):
         assert set(strings["entity"][platform]) == {d.translation_key for d in descriptions}

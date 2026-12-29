@@ -8,10 +8,14 @@ from typing import Any
 import aiohttp
 from yarl import URL
 
-from .const import PRESS_MS, ROLE_VIEWER
+from .const import PRESS_MS, ROLE_ADMIN, ROLE_VIEWER
 
 TIMEOUT_SECONDS = 10
+# Writing the monitor's settings into the HDMI receiver takes a while.
+VIDEO_EXTRA_SECONDS = 20
+# The meaning of a code depends on the request.
 CODE_INPUT_BUSY = -4
+CODE_POWER_CYCLE = -5
 
 
 class NanoKVMError(Exception):
@@ -34,6 +38,10 @@ class NanoKVMForbiddenError(NanoKVMError):
     """The token's role is too low for this request."""
 
 
+class NanoKVMNotFoundError(NanoKVMError):
+    """The device's version doesn't have this request."""
+
+
 class NanoKVMApiError(NanoKVMError):
     """The device answered with a non-zero code."""
 
@@ -51,6 +59,8 @@ class NanoKVMData:
     hdmi: dict[str, Any]
     leds: dict[str, Any]
     gpio: dict[str, Any]
+    screen: dict[str, Any]
+    video: dict[str, Any]
 
 
 def normalize_url(value: str) -> str:
@@ -93,6 +103,8 @@ class NanoKVMClient:
                     raise NanoKVMAuthError("The API token was rejected")
                 if response.status == 403:
                     raise NanoKVMForbiddenError(f"The token may not use {path}")
+                if response.status == 404:
+                    raise NanoKVMNotFoundError(f"The device doesn't have {path}")
                 if response.status != 200:
                     raise NanoKVMError(f"HTTP {response.status} from {path}")
                 body = await response.json(content_type=None)
@@ -114,10 +126,10 @@ class NanoKVMClient:
         return data if isinstance(data, dict) else {}
 
     async def _optional(self, path: str) -> dict[str, Any]:
-        """Read a part that a role, a board or a setting can switch off."""
+        """Read a part that a role, a board, a setting or a version can lack."""
         try:
             return await self._request("GET", path)
-        except (NanoKVMApiError, NanoKVMForbiddenError):
+        except (NanoKVMApiError, NanoKVMForbiddenError, NanoKVMNotFoundError):
             return {}
 
     async def async_get_info(self) -> dict[str, Any]:
@@ -138,6 +150,13 @@ class NanoKVMClient:
             leds=await self._optional("/api/hid/leds"),
             # Closed to viewers. An error when "Host LEDs" is off on the device.
             gpio=await self._optional("/api/vm/gpio") if role != ROLE_VIEWER else {},
+            screen=await self._optional("/api/vm/screen"),
+            # The options of the settings, which only administrators can change.
+            video=(
+                await self._optional("/api/vm/video/capabilities")
+                if role == ROLE_ADMIN
+                else {}
+            ),
         )
 
     async def async_press(self, button: str, duration_ms: int = PRESS_MS) -> None:
@@ -149,6 +168,24 @@ class NanoKVMClient:
             {"type": button, "duration": duration_ms},
             extra_seconds=duration_ms / 1000,
         )
+
+    async def async_set_hdmi(self, enabled: bool) -> None:
+        """Turn HDMI capture on or off."""
+        await self._request("POST", f"/api/vm/hdmi/{'enable' if enabled else 'disable'}")
+
+    async def async_set_hdmi_idle_timeout(self, minutes: int) -> None:
+        """Set how long capture runs on without viewers. 0 is forever."""
+        await self._request("POST", "/api/vm/hdmi/timeout", {"minutes": minutes})
+
+    async def async_set_video(self, settings: dict[str, Any]) -> None:
+        """Change video settings. The device checks all before it applies any."""
+        await self._request(
+            "POST", "/api/vm/video", settings, extra_seconds=VIDEO_EXTRA_SECONDS
+        )
+
+    async def async_set_codec(self, codec: str) -> None:
+        """Select the codec of the Direct and WebRTC streams."""
+        await self._request("POST", "/api/stream/state", {"codec": codec})
 
     async def async_reset_hdmi(self) -> None:
         """Restart HDMI capture."""

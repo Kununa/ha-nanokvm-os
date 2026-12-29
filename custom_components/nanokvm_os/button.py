@@ -12,11 +12,10 @@ from homeassistant.components.button import (
 )
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .api import CODE_INPUT_BUSY, NanoKVMApiError, NanoKVMClient, NanoKVMError
-from .const import DOMAIN, FORCE_OFF_MS, ROLE_ADMIN, ROLE_USER
+from .api import CODE_INPUT_BUSY, NanoKVMClient
+from .const import FORCE_OFF_MS, ROLE_ADMIN, ROLE_USER
 from .coordinator import NanoKVMConfigEntry
 from .entity import NanoKVMEntity
 
@@ -96,21 +95,8 @@ class NanoKVMButton(NanoKVMEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         """Press the button."""
-        try:
-            await self.entity_description.press_fn(self.coordinator.client)
-        except NanoKVMApiError as err:
-            if err.code == CODE_INPUT_BUSY:
-                raise HomeAssistantError(
-                    translation_domain=DOMAIN, translation_key="input_busy"
-                ) from err
-            raise self._failed(err) from err
-        except NanoKVMError as err:
-            raise self._failed(err) from err
-
-    @staticmethod
-    def _failed(err: NanoKVMError) -> HomeAssistantError:
-        return HomeAssistantError(
-            translation_domain=DOMAIN,
-            translation_key="press_failed",
-            translation_placeholders={"error": str(err)},
+        await self._async_run(
+            self.entity_description.press_fn(self.coordinator.client),
+            CODE_INPUT_BUSY,
+            "input_busy",
         )

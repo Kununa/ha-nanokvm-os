@@ -57,6 +57,62 @@ ANSWERS: dict[str, dict[str, Any]] = {
         "updatedAt": "",
     },
     "/api/vm/gpio": {"pwr": True, "hdd": False},
+    "/api/vm/screen": {
+        "bitRate": 20000,
+        "bitRateAuto": True,
+        "codec": "h264",
+        "fps": 60,
+        "height": 0,
+        "inputHeight": 1080,
+        "inputWidth": 1920,
+        "measuredFps": 58,
+        "measuredKbps": 4200,
+        "quality": 80,
+        "transport": "direct",
+    },
+    "/api/vm/video/capabilities": {
+        "monitor": {
+            "followsStreamRate": True,
+            "modes": [
+                {"id": 0, "width": 0, "height": 0, "rates": [90, 60, 30], "available": True},
+                {"id": 2160, "width": 3840, "height": 2160, "rates": [30], "available": False},
+                {
+                    "id": 1080,
+                    "width": 1920,
+                    "height": 1080,
+                    "rates": [90, 75, 60, 30],
+                    "available": True,
+                },
+                {
+                    "id": 2560,
+                    "width": 2560,
+                    "height": 1080,
+                    "rates": [60, 50, 30],
+                    "available": True,
+                },
+            ],
+            "portrait": {
+                "enabled": False,
+                "resolution": 1920,
+                "profiles": [{"resolution": 1920, "width": 1080, "rates": [90, 30]}],
+            },
+            "programmable": True,
+            "selected": 1080,
+        },
+        "stream": {
+            "limits": [
+                {"height": 0, "available": True},
+                {"height": 2160, "available": False},
+                {"height": 1080, "available": True},
+                {"height": 720, "available": True},
+            ],
+        },
+        "transports": {
+            "direct": ["h264", "h265"],
+            "mjpeg": ["mjpeg"],
+            "webrtc": ["h264", "h265"],
+        },
+    },
 }
 
 
