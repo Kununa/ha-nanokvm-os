@@ -14,9 +14,9 @@
 > written almost entirely by an AI (Claude Code) from the NanoKVM OS API
 > description and source code. Discovery, setup and the sensors were tried on a
 > NanoKVM PCIe. The buttons,
-> the HDMI switch and the video settings have only run against simulated answers. Use it at your own risk, and expect rough edges.
+> the camera, the HDMI switch and the video settings have only run against simulated answers. Use it at your own risk, and expect rough edges.
 
-Monitors a NanoKVM that runs [NanoKVM OS](https://github.com/dormancygrace/NanoKVM-OS), the community firmware, and presses the power and reset buttons of the computer behind it.
+Monitors a NanoKVM that runs [NanoKVM OS](https://github.com/dormancygrace/NanoKVM-OS), the community firmware, shows the screen of the computer behind it, and presses its power and reset buttons.
 
 **Using Sipeed's stock firmware?** This integration won't work with it. Use [homeassistant-nanokvm](https://github.com/chiconws/homeassistant-nanokvm) instead.
 
@@ -61,7 +61,7 @@ You can always add it by its address instead.
 
 | Role of the token | What you get |
 |---|---|
-| Viewer | Sensors, without the computer's power state |
+| Viewer | Sensors, without the computer's power state, and the camera |
 | **User** | Also the computer's power state, its power and reset buttons, and *Reset HDMI* |
 | Administrator | Also the HDMI switch, the video settings, *Reset USB* and *Restart NanoKVM* |
 
@@ -86,6 +86,17 @@ Pick the lowest role that does what you need.
 | Stream frame rate, stream bitrate, viewers | Sensors | Measured now. The bitrate covers H.264 and H.265 |
 | HDMI capture | Switch | Turns HDMI capture on and off |
 
+### Camera
+
+The *Screen* camera shows the computer's screen, with any role. Everyone who can use your Home Assistant can then see that screen, so disable the entity if you don't want that.
+
+- **Live video** is WebRTC, without sound. It goes from the NanoKVM straight to your browser or app, so that has to reach the NanoKVM: away from home you need a VPN, for example.
+- **The codec** is the NanoKVM's, shared by everyone who watches. If your browser can't play H.265 over WebRTC, set the codec to H.264.
+- **Dashboard pictures** are small, at most 640x360. The `camera.snapshot` action takes a full-size picture, except while the computer sends 4K: then it's the small one.
+- There's no picture while HDMI capture is off or the computer sends no signal.
+
+You can't control the computer through the camera.
+
 ### Video settings
 
 These need an Administrator token. They're the settings of the NanoKVM itself, shared by everyone who watches.
@@ -107,7 +118,7 @@ The device is polled every 30 seconds. The power and reset buttons are refused w
 
 ## Not included
 
-There's no video, firmware update entity, or control of other settings such as portrait modes, the mouse jiggler, SSH and virtual drives.
+There's no sound, keyboard or mouse control, firmware update entity, or control of other settings such as portrait modes, the mouse jiggler, SSH and virtual drives.
 
 ## Changing the address or token
 

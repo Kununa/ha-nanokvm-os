@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Connect to NanoKVM OS",
-        "description": "Create an API token on the device under **Settings → System → Users and security → Users → API tokens**. It's shown only once.\n\n**Which role to choose**\n\n- **Viewer**: sensors only\n- **User**: also the computer's power state, the power and reset buttons, and *Reset HDMI*\n- **Administrator**: also the HDMI switch, the video settings, *Reset USB* and *Restart NanoKVM*",
+        "description": "Create an API token on the device under **Settings → System → Users and security → Users → API tokens**. It's shown only once.\n\n**Which role to choose**\n\n- **Viewer**: sensors and the camera, which shows the computer's screen\n- **User**: also the computer's power state, the power and reset buttons, and *Reset HDMI*\n- **Administrator**: also the HDMI switch, the video settings, *Reset USB* and *Restart NanoKVM*",
         "data": {
           "url": "Address",
           "api_token": "API token",
@@ -18,7 +18,7 @@
       },
       "discovery_confirm": {
         "title": "Connect to {name}",
-        "description": "Found a NanoKVM ({model}) at {url}.\n\n[Create an API token on the device]({token_url}), under **API tokens**. It's shown only once.\n\n**Which role to choose**\n\n- **Viewer**: sensors only\n- **User**: also the computer's power state, the power and reset buttons, and *Reset HDMI*\n- **Administrator**: also the HDMI switch, the video settings, *Reset USB* and *Restart NanoKVM*",
+        "description": "Found a NanoKVM ({model}) at {url}.\n\n[Create an API token on the device]({token_url}), under **API tokens**. It's shown only once.\n\n**Which role to choose**\n\n- **Viewer**: sensors and the camera, which shows the computer's screen\n- **User**: also the computer's power state, the power and reset buttons, and *Reset HDMI*\n- **Administrator**: also the HDMI switch, the video settings, *Reset USB* and *Restart NanoKVM*",
         "data": {
           "api_token": "API token",
           "verify_ssl": "Verify the TLS certificate"
@@ -105,6 +105,11 @@
       },
       "reboot": {
         "name": "Restart NanoKVM"
+      }
+    },
+    "camera": {
+      "screen": {
+        "name": "Screen"
       }
     },
     "number": {

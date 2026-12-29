@@ -3,3 +3,6 @@ pytest-homeassistant-custom-component==0.13.372
 # The versions Home Assistant 2026.10.1 pins. Newer ones break the test plugin.
 bluetooth-auto-recovery==1.6.4
 habluetooth==7.1.2
+# What Home Assistant 2026.10.1 installs for its camera component.
+PyTurboJPEG==1.8.3
+av==19.0.0

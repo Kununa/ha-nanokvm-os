@@ -14,7 +14,7 @@ A Home Assistant custom integration, `nanokvm_os`, for NanoKVMs that run the com
 
 ## API facts
 
-From NanoKVM OS 6.0.0: `web/public/openapi.json`, `docs/API.md` and the handlers in `server-cpp/src`. Discovery, setup and the sensors were checked on a NanoKVM PCIe, the buttons, the HDMI switch and the video settings not yet.
+From NanoKVM OS 6.0.0: `web/public/openapi.json`, `docs/API.md` and the handlers in `server-cpp/src`. Discovery, setup and the sensors were checked on a NanoKVM PCIe, the buttons, the camera, the HDMI switch and the video settings not yet.
 
 - Answers are `{code, msg, data}`. Most errors come with HTTP 200 and a non-zero `code`. 401 and 403 bodies are plain JSON strings.
 - `GET /api/auth/account` returns the role of the token, not of the account.
@@ -22,6 +22,8 @@ From NanoKVM OS 6.0.0: `web/public/openapi.json`, `docs/API.md` and the handlers
 - `/api/hid/reset` and `/api/vm/system/reboot` need the admin role.
 - `/api/vm/hdmi/*` (POST), `/api/hid/reset`, `/api/vm/screen`, `/api/vm/video*` and `/api/stream/state` aren't in the OpenAPI description, so they can change between releases. See `docs/VIDEO.md` and `server-cpp/src/video`.
 - Video settings: `GET /api/vm/screen` has the values, `GET /api/vm/video/capabilities` the options, `POST /api/vm/video` changes them (admin). The codec also needs `POST /api/stream/state`, as the device's own page does.
+- Pictures: `GET /api/vm/screen/preview` with `Accept: image/jpeg` gives at most 640x360, cached for 5 s, or JSON when there is none. `GET /api/stream/mjpeg` gives full-size ones, and answers 409 while the input is 4K.
+- WebRTC: the WebSocket `/api/stream/video?codec=` (`server-cpp/src/video/webrtc.cpp`), open to viewers. Messages are `{event, data}`, with `data` as JSON in a string. One codec for all viewers: ask `/api/stream/state` first. The device doesn't answer an offer without that codec. It accepts a WebSocket without an `Origin` header.
 - Some HDMI receivers must be unplugged after a monitor or frame rate change. The device answers -5 unless `confirmPowerCycle` is sent. Never send it: the user has to agree to that.
 - `/api/vm/hdmi` reports `signal: false` while capture is stopped for idling (`idleTimeout` set, no viewers), and doesn't say that it is stopped.
 - `model` in `/api/vm/info` is a full name (`NanoKVM PCIe`), in the mDNS announcement a short one (`PCIE`).

@@ -12,6 +12,9 @@
       "reset_hdmi": { "default": "mdi:video-input-hdmi" },
       "reset_hid": { "default": "mdi:usb-port" }
     },
+    "camera": {
+      "screen": { "default": "mdi:monitor" }
+    },
     "number": {
       "mjpeg_quality": { "default": "mdi:image-check" },
       "hdmi_idle_timeout": { "default": "mdi:timer-off-outline" }
