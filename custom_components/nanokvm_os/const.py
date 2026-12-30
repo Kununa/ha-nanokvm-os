@@ -7,6 +7,8 @@ DOMAIN = "nanokvm_os"
 LOGGER = logging.getLogger(__package__)
 
 SCAN_INTERVAL = timedelta(seconds=30)
+# The device looks for updates once a day. This only reads what it found.
+UPDATES_INTERVAL = timedelta(minutes=5)
 
 ROLE_ADMIN = "admin"
 ROLE_USER = "user"

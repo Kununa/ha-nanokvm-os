@@ -1,6 +1,7 @@
 {
   "entity": {
     "binary_sensor": {
+      "restart_needed": { "default": "mdi:restart-alert" },
       "disk_activity": { "default": "mdi:harddisk" },
       "num_lock": { "default": "mdi:numeric" },
       "caps_lock": { "default": "mdi:format-letter-case-upper" },

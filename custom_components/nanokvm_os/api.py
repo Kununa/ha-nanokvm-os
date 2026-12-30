@@ -281,6 +281,17 @@ class NanoKVMClient:
         except NanoKVMDisconnectedError:
             pass  # it went down before it could answer
 
+    async def async_get_updates(self) -> dict[str, Any]:
+        """Return the installed version and what the last check for updates found."""
+        status = await self._request("GET", "/api/os/update")
+        if not isinstance(status.get("apk"), dict):
+            raise NanoKVMError("Unexpected answer from /api/os/update")
+        return status
+
+    async def async_install_updates(self) -> None:
+        """Start to install all updates. The device goes on by itself."""
+        await self._request("POST", "/api/os/update/apk/install")
+
     async def async_get_hdmi(self) -> dict[str, Any]:
         """Return the state of HDMI capture."""
         return await self._optional("/api/vm/hdmi")

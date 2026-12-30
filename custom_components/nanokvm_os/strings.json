@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Connect to NanoKVM OS",
-        "description": "Create an API token on the device under **Settings → System → Users and security → Users → API tokens**. It's shown only once.\n\n**Which role to choose**\n\n- **Viewer**: sensors and the camera, which shows the computer's screen\n- **User**: also the computer's power state and disk activity, typing text, the power switch, the power and reset buttons, and *Reset HDMI*\n- **Administrator**: also the HDMI switch, the mouse jiggler, the video settings, *Reset USB* and *Restart NanoKVM*",
+        "description": "Create an API token on the device under **Settings → System → Users and security → Users → API tokens**. It's shown only once.\n\n**Which role to choose**\n\n- **Viewer**: sensors and the camera, which shows the computer's screen\n- **User**: also the computer's power state and disk activity, typing text, the power switch, the power and reset buttons, and *Reset HDMI*\n- **Administrator**: also the HDMI switch, the mouse jiggler, the video settings, firmware updates, *Reset USB* and *Restart NanoKVM*",
         "data": {
           "url": "Address",
           "api_token": "API token",
@@ -18,7 +18,7 @@
       },
       "discovery_confirm": {
         "title": "Connect to {name}",
-        "description": "Found a NanoKVM ({model}) at {url}.\n\n[Create an API token on the device]({token_url}), under **API tokens**. It's shown only once.\n\n**Which role to choose**\n\n- **Viewer**: sensors and the camera, which shows the computer's screen\n- **User**: also the computer's power state and disk activity, typing text, the power switch, the power and reset buttons, and *Reset HDMI*\n- **Administrator**: also the HDMI switch, the mouse jiggler, the video settings, *Reset USB* and *Restart NanoKVM*",
+        "description": "Found a NanoKVM ({model}) at {url}.\n\n[Create an API token on the device]({token_url}), under **API tokens**. It's shown only once.\n\n**Which role to choose**\n\n- **Viewer**: sensors and the camera, which shows the computer's screen\n- **User**: also the computer's power state and disk activity, typing text, the power switch, the power and reset buttons, and *Reset HDMI*\n- **Administrator**: also the HDMI switch, the mouse jiggler, the video settings, firmware updates, *Reset USB* and *Restart NanoKVM*",
         "data": {
           "api_token": "API token",
           "verify_ssl": "Verify the TLS certificate"
@@ -91,6 +91,13 @@
         "state": {
           "on": "Active",
           "off": "Idle"
+        }
+      },
+      "restart_needed": {
+        "name": "Restart needed",
+        "state": {
+          "on": "Yes",
+          "off": "No"
         }
       }
     },
@@ -219,6 +226,11 @@
       "power_switch": {
         "name": "Power switch"
       }
+    },
+    "update": {
+      "firmware": {
+        "name": "Firmware"
+      }
     }
   },
   "exceptions": {
@@ -236,6 +248,15 @@
     },
     "power_unknown": {
       "message": "It's unknown whether the computer is on, so nothing was pressed. Check that Host LEDs is on in the NanoKVM's settings."
+    },
+    "update_on_trial": {
+      "message": "This NanoKVM installs updates on trial: they're undone unless you confirm them there within 15 minutes. Install the update on the NanoKVM's own page, under Settings → System → Updates."
+    },
+    "update_failed": {
+      "message": "The update failed: {error}"
+    },
+    "update_timeout": {
+      "message": "The NanoKVM didn't report that the update has finished. Check Settings → System → Updates on the NanoKVM."
     }
   },
   "selector": {

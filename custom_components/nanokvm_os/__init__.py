@@ -9,8 +9,8 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
 from .api import NanoKVMClient
-from .const import DOMAIN
-from .coordinator import NanoKVMConfigEntry, NanoKVMCoordinator
+from .const import DOMAIN, ROLE_ADMIN
+from .coordinator import NanoKVMConfigEntry, NanoKVMCoordinator, NanoKVMUpdatesCoordinator
 from .services import async_setup_services
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -23,6 +23,7 @@ PLATFORMS = [
     Platform.SELECT,
     Platform.SENSOR,
     Platform.SWITCH,
+    Platform.UPDATE,
 ]
 
 
@@ -41,6 +42,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: NanoKVMConfigEntry) -> b
     )
     coordinator = NanoKVMCoordinator(hass, entry, client)
     await coordinator.async_config_entry_first_refresh()
+    if coordinator.role == ROLE_ADMIN:
+        coordinator.updates = NanoKVMUpdatesCoordinator(hass, entry, client)
+        # Without an answer only its entities are unavailable.
+        await coordinator.updates.async_refresh()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True

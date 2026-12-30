@@ -56,6 +56,12 @@ ANSWERS: dict[str, dict[str, Any]] = {
         "known": True,
         "updatedAt": "",
     },
+    "/api/os/update": {
+        "apk": {"state": "idle", "reboot": False, "kernel": "7.2.11"},
+        "installed": {"version": "6.0.0"},
+        "notice": {"enabled": True, "state": "ok", "checkedAt": 1798500000, "updates": []},
+        "trial": {"enabled": False, "unavailable": "", "state": "none"},
+    },
     "/api/vm/gpio": {"pwr": True, "hdd": False},
     "/api/vm/mouse-jiggler": {"enabled": False, "mode": "relative"},
     "/api/vm/screen": {

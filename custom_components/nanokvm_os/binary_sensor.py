@@ -20,7 +20,7 @@ from homeassistant.helpers.event import async_call_later
 from .api import NanoKVMData, NanoKVMError
 from .const import LOGGER, ROLE_VIEWER
 from .coordinator import NanoKVMConfigEntry
-from .entity import NanoKVMEntity
+from .entity import NanoKVMEntity, NanoKVMUpdatesEntity
 
 PARALLEL_UPDATES = 0
 
@@ -89,6 +89,12 @@ DISK_ACTIVITY = BinarySensorEntityDescription(
     key="disk_activity", translation_key="disk_activity"
 )
 
+RESTART_NEEDED = BinarySensorEntityDescription(
+    key="restart_needed",
+    translation_key="restart_needed",
+    entity_category=EntityCategory.DIAGNOSTIC,
+)
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -104,6 +110,8 @@ async def async_setup_entry(
     )
     if coordinator.role != ROLE_VIEWER:
         async_add_entities([NanoKVMDiskActivity(coordinator, DISK_ACTIVITY)])
+    if updates := coordinator.updates:
+        async_add_entities([NanoKVMRestartNeeded(coordinator, updates, RESTART_NEEDED)])
 
 
 class NanoKVMBinarySensor(NanoKVMEntity, BinarySensorEntity):
@@ -115,6 +123,15 @@ class NanoKVMBinarySensor(NanoKVMEntity, BinarySensorEntity):
     def is_on(self) -> bool | None:
         """Return the state."""
         return self.entity_description.value_fn(self.coordinator.data)
+
+
+class NanoKVMRestartNeeded(NanoKVMUpdatesEntity, BinarySensorEntity):
+    """Whether an installed update waits for a restart of the NanoKVM."""
+
+    @property
+    def is_on(self) -> bool | None:
+        """Return the state."""
+        return self.updates.data["apk"].get("reboot")
 
 
 class NanoKVMDiskActivity(NanoKVMEntity, BinarySensorEntity):

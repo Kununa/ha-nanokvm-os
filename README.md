@@ -14,7 +14,7 @@
 > written almost entirely by an AI (Claude Code) from the NanoKVM OS API
 > description and source code. Discovery, setup and the sensors were tried on a
 > NanoKVM PCIe. The buttons,
-> the camera, the switches, disk activity, typing and the video settings have only run against simulated answers. Use it at your own risk, and expect rough edges.
+> the camera, the switches, disk activity, typing, the video settings and firmware updates have only run against simulated answers. Use it at your own risk, and expect rough edges.
 
 Monitors a NanoKVM that runs [NanoKVM OS](https://github.com/dormancygrace/NanoKVM-OS), the community firmware, shows the screen of the computer behind it, and presses its power and reset buttons.
 
@@ -63,7 +63,7 @@ You can always add it by its address instead.
 |---|---|
 | Viewer | Sensors, without the computer's power state, and the camera |
 | **User** | Also the computer's power state and disk activity, typing text, its power switch, its power and reset buttons, and *Reset HDMI* |
-| Administrator | Also the HDMI switch, the mouse jiggler, the video settings, *Reset USB* and *Restart NanoKVM* |
+| Administrator | Also the HDMI switch, the mouse jiggler, the video settings, firmware updates, *Reset USB* and *Restart NanoKVM* |
 
 Pick the lowest role that does what you need.
 
@@ -87,6 +87,8 @@ Pick the lowest role that does what you need.
 | Stream frame rate, stream bitrate, viewers | Sensors | Measured now. The bitrate covers H.264 and H.265 |
 | Token role | Sensor | Role of the API token: Viewer, User or Administrator. Read when the integration starts |
 | Power switch | Switch | Starts the computer, or asks it to shut down. See [below](#power-switch) |
+| Firmware | Update | Shows and installs updates of NanoKVM OS. See [below](#firmware-updates) |
+| Restart needed | Binary sensor | On if an installed update waits for a restart of the NanoKVM |
 | HDMI capture | Switch | Turns HDMI capture on and off |
 | Mouse jiggler | Switch | Moves the mouse a little when nobody uses it, so the computer stays awake. The interval and schedule are set on the NanoKVM |
 
@@ -109,6 +111,16 @@ The switch presses the power button briefly, and only if the power LED says that
 - It needs the power LED, so **Host LEDs** has to be on in the NanoKVM. If the state is unknown, nothing is pressed.
 - What a short press does is set in the computer's operating system. It can also be sleep. If the power LED blinks during sleep, the state isn't reliable then.
 - "Turn off everything" in an automation, a dashboard or a voice command can include this switch. Disable it, or hide it from your voice assistant, if you don't want that.
+
+### Firmware updates
+
+These need an Administrator token.
+
+- **The NanoKVM looks for updates itself, once a day.** Home Assistant only reads the result. The state is unknown if this check is turned off on the NanoKVM, or hasn't run yet.
+- **Between releases,** single packages can have updates. The version is then shown as, for example, `6.0.0 + 2 package updates`.
+- **Installing** installs all available updates, including those of Alpine Linux packages, which can take several minutes. The connection can drop meanwhile. Don't cut the NanoKVM's power.
+- **There's no undo from Home Assistant.** If **Install updates on trial** is on in the NanoKVM, Home Assistant refuses to install: such an update has to be confirmed on the NanoKVM within 15 minutes.
+- **The NanoKVM isn't restarted by itself.** If *Restart needed* is on afterwards, press *Restart NanoKVM*.
 
 ### Typing text
 
@@ -150,7 +162,7 @@ The device is polled every 30 seconds. The power and reset buttons are refused w
 
 ## Not included
 
-There's no sound, live keyboard or mouse control, firmware update entity, or control of other settings such as portrait modes, SSH and virtual drives.
+There's no sound, live keyboard or mouse control, or control of other settings such as portrait modes, SSH and virtual drives.
 
 ## Changing the address or token
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -11,7 +12,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .api import NanoKVMAuthError, NanoKVMClient, NanoKVMData, NanoKVMError
-from .const import DOMAIN, LOGGER, ROLE_VIEWER, SCAN_INTERVAL
+from .const import DOMAIN, LOGGER, ROLE_VIEWER, SCAN_INTERVAL, UPDATES_INTERVAL
 
 type NanoKVMConfigEntry = ConfigEntry[NanoKVMCoordinator]
 
@@ -36,6 +37,8 @@ class NanoKVMCoordinator(DataUpdateCoordinator[NanoKVMData]):
         self.client = client
         self.role = ROLE_VIEWER
         self.boot_time: datetime | None = None
+        # Only administrators can read it.
+        self.updates: NanoKVMUpdatesCoordinator | None = None
 
     async def _async_setup(self) -> None:
         """Read the token's role, which decides what can be polled and pressed."""
@@ -71,3 +74,29 @@ class NanoKVMCoordinator(DataUpdateCoordinator[NanoKVMData]):
         boot = dt_util.utcnow().replace(microsecond=0) - timedelta(seconds=int(uptime))
         if self.boot_time is None or abs(boot - self.boot_time) > BOOT_TIME_TOLERANCE:
             self.boot_time = boot
+
+
+class NanoKVMUpdatesCoordinator(DataUpdateCoordinator[dict[str, Any]]):
+    """Reads what the device knows about its firmware updates."""
+
+    config_entry: NanoKVMConfigEntry
+
+    def __init__(
+        self, hass: HomeAssistant, entry: NanoKVMConfigEntry, client: NanoKVMClient
+    ) -> None:
+        super().__init__(
+            hass,
+            LOGGER,
+            config_entry=entry,
+            name=f"{DOMAIN} updates",
+            update_interval=UPDATES_INTERVAL,
+        )
+        self.client = client
+
+    async def _async_update_data(self) -> dict[str, Any]:
+        try:
+            return await self.client.async_get_updates()
+        except NanoKVMAuthError as err:
+            raise ConfigEntryAuthFailed(str(err)) from err
+        except NanoKVMError as err:
+            raise UpdateFailed(str(err)) from err
